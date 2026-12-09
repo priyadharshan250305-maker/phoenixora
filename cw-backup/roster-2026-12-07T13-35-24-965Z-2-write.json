@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-07T13:35:13.067Z",
+  "agents": [],
+  "archived": [],
+  "restorable": [
+    {
+      "id": "yuvaraj-mxahi62d",
+      "name": "Yuvaraj",
+      "character": "jim",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "idle",
+      "action": "reconnecting…",
+      "progress": 0,
+      "currentStation": "desk",
+      "ptyId": "pty-yuvaraj-mxahi62d",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)"
+    },
+    {
+      "id": "lakshmanan-mxahjy3b",
+      "name": "Lakshmanan",
+      "character": "dwight",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "idle",
+      "action": "reconnecting…",
+      "progress": 0,
+      "currentStation": "desk",
+      "ptyId": "pty-lakshmanan-mxahjy3b",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)"
+    }
+  ],
+  "queues": {},
+  "selectedId": null
+}

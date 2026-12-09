@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-05T18:37:58.813Z",
+  "agents": [
+    {
+      "id": "god",
+      "name": "Tamil",
+      "character": "michael",
+      "accent": "lemon",
+      "description": "god — runs the floor, triages requests, escalates only critical calls to you",
+      "project": "hive",
+      "tmuxTarget": "",
+      "cwd": "C:\\Users\\priya\\OneDrive\\Desktop\\phoeniora",
+      "status": "idle",
+      "action": "idle",
+      "progress": 3,
+      "currentStation": "desk",
+      "ptyId": "pty-god",
+      "command": "agy --model \"Gemini 3.8 Flash (Medium)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (Medium)",
+      "isGod": true
+    },
+    {
+      "id": "yuvaraj-mxahi62d",
+      "name": "Yuvaraj",
+      "character": "jim",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "idle",
+      "action": "awaiting",
+      "progress": 2,
+      "currentStation": "desk",
+      "ptyId": "pty-yuvaraj-mxahi62d",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)"
+    },
+    {
+      "id": "lakshmanan-mxahjy3b",
+      "name": "Lakshmanan",
+      "character": "dwight",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "idle",
+      "action": "awaiting",
+      "progress": 3,
+      "currentStation": "desk",
+      "ptyId": "pty-lakshmanan-mxahjy3b",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)"
+    }
+  ],
+  "archived": [],
+  "restorable": [],
+  "queues": {
+    "god": [
+      {
+        "id": "q-1796495878306-27",
+        "text": "I have implemented the PHOENIXORA Private Super Admin Security Architecture.\n\nNow I want to access my Super Admin Dashboard.\n\nPlease inspect the existing project and deployment configuration.\n\n1. Identify whether the separate Super Admin application has been created.\n2. Identify its actual deployed URL or configured hostname.\n3. Check whether Cloudflare Access is configured.\n4. Verify the Super Admin login flow.\n5. Confirm that my authorized Super Admin account can access the dashboard.\n6. If deployment or DNS configuration is incomplete, explain the exact steps required.\n7. Provide me with the exact URL to open my Super Admin Dashboard.\n\nIMPORTANT:\nDo not expose the portal publicly.\nDo not remove security restrictions.\nDo not create a public admin login link.\nDo not invent a URL if the portal has not been deployed.\n\nI need the exact access instructions for the existing Super Admin portal.",
+        "ts": 1796495878306
+      }
+    ]
+  },
+  "selectedId": "god"
+}

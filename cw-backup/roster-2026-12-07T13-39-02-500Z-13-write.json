@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-07T13:38:57.679Z",
+  "agents": [
+    {
+      "id": "god",
+      "name": "Tamil",
+      "character": "michael",
+      "accent": "lemon",
+      "description": "god — runs the floor, triages requests, escalates only critical calls to you",
+      "project": "hive",
+      "tmuxTarget": "",
+      "cwd": "C:\\Users\\priya\\OneDrive\\Desktop\\phoeniora",
+      "status": "idle",
+      "action": "idle",
+      "progress": 0,
+      "currentStation": "desk",
+      "ptyId": "pty-god",
+      "command": "agy --model \"Gemini 3.8 Flash (Medium)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (Medium)",
+      "isGod": true
+    },
+    {
+      "id": "yuvaraj-mxahi62d",
+      "name": "Yuvaraj",
+      "character": "jim",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "idle",
+      "action": "awaiting",
+      "progress": 0,
+      "currentStation": "desk",
+      "ptyId": "pty-yuvaraj-mxahi62d",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)",
+      "archived": false
+    },
+    {
+      "id": "lakshmanan-mxahjy3b",
+      "name": "Lakshmanan",
+      "character": "dwight",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "idle",
+      "action": "awaiting",
+      "progress": 0,
+      "currentStation": "desk",
+      "ptyId": "pty-lakshmanan-mxahjy3b",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)",
+      "archived": false
+    }
+  ],
+  "archived": [],
+  "restorable": [],
+  "queues": {
+    "god": [
+      {
+        "id": "q-1796650721318-2",
+        "text": "# PHOENIXORA – COMPLETE PAYMENT & CLOUD STORAGE INTEGRATION\n\nAct as a Senior SaaS Architect, Backend Engineer, Payment Integration Engineer, and Cloud Infrastructure Engineer.\n\nI have an existing PHOENIXORA SaaS platform.\n\nI want to integrate:\n\n1. Razorpay Subscription Payments.\n2. Cloudflare R2 Object Storage.\n3. Subscription-based storage quota management.\n\nIMPORTANT:\nInspect the existing project before modifying anything.\n\nDo not rebuild the website.\nPreserve all existing functionality, database architecture, dashboards, and UI design.\n\n## PART A – RAZORPAY\n\nImplement Razorpay Subscriptions.\n\nPlans:\n\nFREE – ₹0 – 2 GB\nSTARTER – ₹149/month – 25 GB\nPROFESSIONAL – ₹399/month – 100 GB\nBUSINESS – ₹799/month – 300 GB\n\nImplement:\n\n- Create subscription plans.\n- Create customer subscriptions.\n- Razorpay Checkout.\n- Monthly billing.\n- Annual billing where configured.\n- Payment signature verification.\n- Webhook integration.\n- Payment history.\n- Subscription status management.\n- Upgrade and downgrade.\n- Cancellation.\n- Renewal management.\n- Failed payment handling.\n- Grace period.\n- Invoice and receipt history.\n\nBackend API endpoints should include:\n\nPOST /api/subscriptions/create\nPOST /api/subscriptions/verify\nPOST /api/webhooks/razorpay\nGET /api/subscriptions/current\nGET /api/subscriptions/history\nPOST /api/subscriptions/cancel\n\nUse the official Razorpay SDK.\n\nVerify signatures on the backend.\n\nVerify webhook signatures using the raw request body and webhook secret.\n\nHandle duplicate webhook events idempotently.\n\nNever activate subscriptions from frontend success messages alone.\n\nStart with Razorpay Test Mode.\n\n## PART B – CLOUDFLARE R2\n\nIntegrate Cloudflare R2 using its S3-compatible API.\n\nUse the AWS SDK for JavaScript S3 client where appropriate.\n\nImplement:\n\n- Private bucket.\n- Secure file uploads.\n- Presigned upload URLs.\n- Presigned download URLs.\n- Multiple photo uploads.\n- Upload progress.\n- Resumable multipart uploads for large files.\n- Photo thumbnails.\n- Secure file deletion.\n- Gallery-specific storage.\n- Storage usage tracking.\n\nCreate secure backend endpoints:\n\nPOST /api/storage/upload-url\nPOST /api/storage/complete-upload\nGET /api/storage/usage\nGET /api/storage/download-url\nDELETE /api/storage/files/:id\n\n## PART C – SUBSCRIPTION STORAGE QUOTAS\n\nEnforce plan-based storage limits.\n\nFREE: 2 GB\nSTARTER: 25 GB\nPROFESSIONAL: 100 GB\nBUSINESS: 300 GB\n\nFor every upload:\n\n1. Authenticate the Studio Owner.\n2. Verify subscription status.\n3. Check remaining storage.\n4. Validate file type and file size.\n5. Generate a short-lived upload URL.\n6. Upload directly to R2.\n7. Verify uploaded object.\n8. Update storage usage in the database.\n\nPrevent quota bypass through direct API requests.\n\nUse safe accounting to prevent simultaneous uploads from exceeding the quota.\n\n## PART D – DATABASE\n\nReuse the existing database.\n\nAdd or update:\n\nSubscriptions:\n- studioId\n- planId\n- razorpaySubscriptionId\n- status\n- billingCycle\n- currentPeriodStart\n- currentPeriodEnd\n\nPayments:\n- studioId\n- paymentId\n- subscriptionId\n- amount\n- status\n- paymentMethod\n- createdAt\n\nStorageUsage:\n- studioId\n- totalQuota\n- usedStorage\n- reservedStorage\n- remainingStorage\n- updatedAt\n\nFiles:\n- studioId\n- galleryId\n- storageKey\n- originalFilename\n- fileSize\n- mimeType\n- uploadStatus\n- createdAt\n\nUse indexes and database transactions or atomic updates where appropriate.\n\n## PART E – SECURITY\n\n- Keep API secrets in backend environment variables.\n- Never expose API secrets in React.\n- Keep R2 buckets private.\n- Use presigned URLs with short expiry.\n- Validate all uploads.\n- Verify Razorpay webhooks.\n- Enforce studio-level data isolation.\n- Add rate limiting.\n- Add audit logging.\n- Implement idempotent payment processing.\n- Never trust frontend subscription or storage values.\n\n## PART F – ADMIN DASHBOARD\n\nDisplay:\n\n- Total Revenue.\n- Active Subscriptions.\n- Failed Payments.\n- Subscription Distribution.\n- Storage Used.\n- Storage by Studio.\n- Monthly Cloud Cost Estimate.\n- Recent Transactions.\n\nUse actual database records.\n\n## PART G – TESTING\n\nTest:\n\n1. Successful test subscription.\n2. Failed payment.\n3. Duplicate webhook.\n4. Subscription cancellation.\n5. Renewal.\n6. Storage quota enforcement.\n7. Upload beyond storage limit.\n8. Secure photo download.\n9. Cross-studio access prevention.\n10. R2 upload and download.\n11. Payment and subscription synchronization.\n\n## FINAL REQUIREMENT\n\nFirst inspect the existing codebase.\n\nProvide the required environment variables and deployment configuration.\n\nImplement in stages.\n\nDo not switch to live payment mode until test transactions, webhook verification, storage tests, and security tests have passed.\n\nDo not invent credentials or claim an integration is complete without testing it.",
+        "ts": 1796650721318,
+        "manual": true
+      }
+    ]
+  },
+  "selectedId": "god"
+}

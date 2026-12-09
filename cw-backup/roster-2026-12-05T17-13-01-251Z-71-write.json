@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-05T17:12:55.746Z",
+  "agents": [
+    {
+      "id": "god",
+      "name": "Tamil",
+      "character": "michael",
+      "accent": "lemon",
+      "description": "god — runs the floor, triages requests, escalates only critical calls to you",
+      "project": "hive",
+      "tmuxTarget": "",
+      "cwd": "C:\\Users\\priya\\OneDrive\\Desktop\\phoeniora",
+      "status": "working",
+      "action": "edited 1 file (memory.md) (ctrl+o to expand)",
+      "progress": 2,
+      "currentStation": "desk",
+      "ptyId": "pty-god",
+      "command": "agy --model \"Gemini 3.8 Flash (Medium)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (Medium)",
+      "isGod": true
+    },
+    {
+      "id": "yuvaraj-mxahi62d",
+      "name": "Yuvaraj",
+      "character": "jim",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "working",
+      "action": "ran (Get-ChildItem -Path \"C...) (ctrl+o to expand)",
+      "progress": 1,
+      "currentStation": "desk",
+      "ptyId": "pty-yuvaraj-mxahi62d",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)"
+    },
+    {
+      "id": "lakshmanan-mxahjy3b",
+      "name": "Lakshmanan",
+      "character": "dwight",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "idle",
+      "action": "awaiting",
+      "progress": 1,
+      "currentStation": "desk",
+      "ptyId": "pty-lakshmanan-mxahjy3b",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)"
+    }
+  ],
+  "archived": [],
+  "restorable": [],
+  "queues": {
+    "god": [
+      {
+        "id": "q-1796490775239-19",
+        "text": "Inspect the entire existing PHOENIXORA website and fix the duplicated Plus (+) icons appearing beside buttons and action labels.\n\nProblem:\nSome buttons display two Plus (+) icons instead of one. For example:\n- + + Add Event\n- Duplicate Plus icons in Add Gallery buttons.\n- Duplicate icons in other action buttons throughout the dashboard.\n\nRequirements:\n\n1. Search the entire codebase for duplicated Plus icons.\n2. Check Lucide Plus icons, manually inserted \"+\" text, CSS pseudo-elements, and component-level icons.\n3. Identify the root cause of duplication.\n4. Ensure each Add/Create button displays exactly ONE Plus (+) icon.\n5. Check all pages, including:\n   - Events\n   - Client Galleries\n   - Cloud Photos\n   - Invoices\n   - Studio CRM\n   - Storage\n   - Billing & Plans\n   - Admin Dashboard\n6. Remove only the duplicate icons.\n7. Preserve the existing button labels, sizes, colors, spacing, animations, and PHOENIXORA design.\n8. Do not remove other icons or change unrelated UI elements.\n9. Check desktop, tablet, and mobile layouts.\n10. Test all affected buttons after fixing.\n\nIMPORTANT:\nDo not redesign the website.\nDo not modify existing functionality.\nDo not add new features.\nOnly fix the duplicated Plus (+) icon issue across the entire website.\n\nFinal result: Every Add/Create button must display exactly one clean Plus (+) icon.",
+        "ts": 1796490775239
+      }
+    ]
+  },
+  "selectedId": "god"
+}

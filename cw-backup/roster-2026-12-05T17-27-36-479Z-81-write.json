@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-05T17:27:26.830Z",
+  "agents": [
+    {
+      "id": "god",
+      "name": "Tamil",
+      "character": "michael",
+      "accent": "lemon",
+      "description": "god — runs the floor, triages requests, escalates only critical calls to you",
+      "project": "hive",
+      "tmuxTarget": "",
+      "cwd": "C:\\Users\\priya\\OneDrive\\Desktop\\phoeniora",
+      "status": "working",
+      "action": "edited 1 file (memory.md) (ctrl+o to expand)",
+      "progress": 2,
+      "currentStation": "desk",
+      "ptyId": "pty-god",
+      "command": "agy --model \"Gemini 3.8 Flash (Medium)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (Medium)",
+      "isGod": true
+    },
+    {
+      "id": "yuvaraj-mxahi62d",
+      "name": "Yuvaraj",
+      "character": "jim",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "working",
+      "action": "ran (Get-ChildItem -Path \"C...) (ctrl+o to expand)",
+      "progress": 1,
+      "currentStation": "desk",
+      "ptyId": "pty-yuvaraj-mxahi62d",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)"
+    },
+    {
+      "id": "lakshmanan-mxahjy3b",
+      "name": "Lakshmanan",
+      "character": "dwight",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "idle",
+      "action": "awaiting",
+      "progress": 1,
+      "currentStation": "desk",
+      "ptyId": "pty-lakshmanan-mxahjy3b",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)"
+    }
+  ],
+  "archived": [],
+  "restorable": [],
+  "queues": {
+    "god": [
+      {
+        "id": "q-1796491633077-22",
+        "text": "# PHOENIXORA – SUPER ADMIN CONTROL PANEL\n\nAct as a Senior SaaS Architect and Full-Stack Developer.\n\nI want to add a dedicated SUPER ADMIN DASHBOARD to my existing PHOENIXORA SaaS platform.\n\nIMPORTANT:\nThis dashboard is exclusively for the PHOENIXORA platform owner.\n\nIt must be completely separate from the Studio Owner Dashboard.\n\nDo not rebuild the existing website.\nDo not remove existing functionality.\nPreserve the current PHOENIXORA branding and design system.\n\n## 1. SUPER ADMIN AUTHENTICATION\n\nCreate a secure Super Admin login system.\n\nRequirements:\n- Dedicated Super Admin login.\n- Role-based access control.\n- Only authorized Super Admin accounts can access this dashboard.\n- Protect all admin routes and backend APIs.\n- Do not allow Studio Owners to access Super Admin features.\n- Never expose passwords or authentication secrets.\n- Add secure logout and session management.\n- Add audit logging for sensitive admin actions.\n\nDo not make a user Super Admin simply because they register with a particular email address.\n\n## 2. ADMIN DASHBOARD OVERVIEW\n\nDisplay real-time platform statistics:\n\n- Total Registered Users.\n- Total Registered Studios.\n- Active Users.\n- Currently Active Sessions.\n- Total Free Subscriptions.\n- Total Paid Subscriptions.\n- Active Starter Plans.\n- Active Professional Plans.\n- Active Business Plans.\n- Expired Subscriptions.\n- Cancelled Subscriptions.\n- Monthly Recurring Revenue (MRR).\n- Yearly Revenue.\n- Total Cloud Storage Used.\n- Total Photos Uploaded.\n\nAll statistics must come from actual database records.\n\n## 3. USER MANAGEMENT\n\nCreate a Users Management page.\n\nDisplay:\n- User ID.\n- Studio Name.\n- Studio Owner Name.\n- Email Address.\n- Registration Date.\n- Current Subscription.\n- Account Status.\n- Last Login.\n- Last Activity.\n\nAdmin actions:\n- View user profile.\n- View associated studio.\n- View subscription history.\n- Suspend account.\n- Reactivate account.\n- Search users.\n- Filter users by plan and status.\n\nNever display plaintext passwords.\n\n## 4. STUDIO MANAGEMENT\n\nCreate a dedicated Studio Management page.\n\nDisplay:\n- Studio Name.\n- Owner Name.\n- Email.\n- Phone Number.\n- Registration Date.\n- Subscription Plan.\n- Storage Used.\n- Total Galleries.\n- Total Photos.\n- Account Status.\n\nAllow authorized Super Admins to inspect studio details.\n\nMaintain strict tenant isolation.\n\n## 5. ACTIVE SESSION MONITORING\n\nCreate an Active Sessions page.\n\nShow:\n- User Email.\n- Studio Name.\n- Login Date and Time.\n- Last Activity.\n- Device Type.\n- Browser.\n- Session Status.\n\nProvide an option to revoke a session when necessary.\n\nDo not expose passwords, access tokens, refresh tokens, or sensitive authentication information.\n\n## 6. SUBSCRIPTION MANAGEMENT\n\nCreate a complete subscription management page.\n\nAvailable plans:\n\nFREE:\n₹0/month – 2 GB.\n\nSTARTER:\n₹149/month – 25 GB.\n\nPROFESSIONAL:\n₹399/month – 100 GB.\n\nBUSINESS:\n₹799/month – 300 GB.\n\nDisplay:\n- Studio Name.\n- Current Plan.\n- Subscription Start Date.\n- Subscription End Date.\n- Billing Cycle.\n- Payment Status.\n- Renewal Date.\n- Subscription Status.\n\nAdmin actions:\n- View subscription.\n- Change subscription plan with authorization.\n- Extend subscription.\n- Cancel subscription.\n- View payment history.\n- View renewal history.\n\nDo not activate paid plans without verified payment or an explicitly authorized administrative action.\n\n## 7. PAYMENT & REVENUE MANAGEMENT\n\nCreate a Payment Management page.\n\nDisplay:\n- Transaction ID.\n- Studio Name.\n- Customer Email.\n- Subscription Plan.\n- Amount.\n- Payment Method.\n- Payment Date.\n- Payment Status.\n- Gateway Reference.\n\nAdd:\n- Successful Payments.\n- Failed Payments.\n- Pending Payments.\n- Refunded Payments.\n- Daily Revenue.\n- Monthly Revenue.\n- Yearly Revenue.\n\nIntegrate existing Razorpay payment records.\n\nVerify payments using trusted backend records and verified webhooks.\n\nNever treat an unverified frontend payment message as successful revenue.\n\n## 8. BILLING & INVOICE MANAGEMENT\n\nCreate a dedicated PHOENIXORA SaaS Billing section.\n\nAllow the Super Admin to:\n\n- View subscription invoices.\n- Generate customer invoices.\n- Download PDF invoices.\n- View payment receipts.\n- Track unpaid invoices.\n- Track overdue payments.\n- Record authorized manual payments.\n- Manage invoice numbering.\n- Export billing reports.\n\nInvoice form fields:\n\nBUSINESS DETAILS:\n- PHOENIXORA Company Name.\n- Business Address.\n- GSTIN (optional, if registered).\n- Business Email.\n- Business Phone.\n\nCUSTOMER DETAILS:\n- Studio Name.\n- Studio Owner Name.\n- Customer Email.\n- Billing Address.\n- GSTIN (optional).\n\nINVOICE DETAILS:\n- Invoice Number (automatic).\n- Invoice Date.\n- Due Date.\n- Subscription Plan.\n- Billing Cycle.\n- Subscription Period.\n\nPAYMENT DETAILS:\n- Plan Amount.\n- Discount.\n- Tax Rate.\n- Tax Amount.\n- Total Amount.\n- Amount Paid.\n- Balance Due.\n- Payment Status.\n\nInclude:\n- Professional invoice preview.\n- Generate Invoice.\n- Download PDF.\n- Print Invoice.\n- Invoice History.\n\nCalculate taxes according to applicable GST rules and the business's actual registration status. Do not assume GST registration or invent a GSTIN.\n\nNever mark an invoice as paid merely because a PDF was generated.\n\n## 9. STORAGE MONITORING\n\nDisplay:\n- Total Cloud Storage.\n- Total Storage Used.\n- Total Remaining Storage.\n- Storage Used by Each Studio.\n- Largest Storage Consumers.\n- Monthly Upload Growth.\n- Storage Usage by Plan.\n\nProvide alerts for unusually high storage consumption.\n\n## 10. ANALYTICS & REPORTS\n\nCreate analytics charts for:\n\n- User Registration Growth.\n- Studio Registration Growth.\n- Monthly Recurring Revenue.\n- Subscription Distribution.\n- Plan-wise Revenue.\n- Payment Success Rate.\n- Storage Growth.\n- Customer Churn.\n\nAllow date filters:\n- Today.\n- Last 7 Days.\n- Last 30 Days.\n- Last 90 Days.\n- This Year.\n- Custom Date Range.\n\nAdd CSV export for authorized reports.\n\n## 11. ADMIN SETTINGS\n\nCreate:\n- Manage Subscription Plans.\n- Manage Storage Limits.\n- Configure Trial Periods.\n- Manage Account Status.\n- Platform Settings.\n- Admin Profile.\n- Audit Logs.\n\n## 12. SECURITY\n\nImplement:\n- Server-side role verification.\n- Secure admin sessions.\n- Multi-tenant data isolation.\n- API rate limiting.\n- Audit logs.\n- Secure payment records.\n- Protected admin routes.\n- Database access restrictions.\n\nOnly authorized Super Admins can access platform-wide customer and financial information.\n\n## 13. FINAL IMPLEMENTATION\n\nFirst inspect the existing PHOENIXORA architecture.\n\nReuse the existing database, authentication, subscription, and payment systems.\n\nDo not create duplicate user records or duplicate subscription records.\n\nUse real database data instead of hardcoded dashboard numbers.\n\nTest all admin permissions, session revocation, billing calculations, PDF generation, and subscription status updates.\n\nProvide a summary of all implemented features and database changes.\n\nBuild a premium, professional Super Admin Control Panel for PHOENIXORA.",
+        "ts": 1796491633077,
+        "manual": true
+      }
+    ]
+  },
+  "selectedId": "god"
+}

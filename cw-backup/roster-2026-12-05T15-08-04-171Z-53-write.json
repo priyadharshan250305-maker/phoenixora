@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-05T15:08:01.502Z",
+  "agents": [
+    {
+      "id": "god",
+      "name": "Tamil",
+      "character": "michael",
+      "accent": "lemon",
+      "description": "god — runs the floor, triages requests, escalates only critical calls to you",
+      "project": "hive",
+      "tmuxTarget": "",
+      "cwd": "C:\\Users\\priya\\OneDrive\\Desktop\\phoeniora",
+      "status": "working",
+      "action": "edited 1 file (memory.md) (ctrl+o to expand)",
+      "progress": 1,
+      "currentStation": "desk",
+      "ptyId": "pty-god",
+      "command": "agy --model \"Gemini 3.8 Flash (Medium)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (Medium)",
+      "isGod": true
+    },
+    {
+      "id": "yuvaraj-mxahi62d",
+      "name": "Yuvaraj",
+      "character": "jim",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "idle",
+      "action": "awaiting",
+      "progress": 1,
+      "currentStation": "desk",
+      "ptyId": "pty-yuvaraj-mxahi62d",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)"
+    },
+    {
+      "id": "lakshmanan-mxahjy3b",
+      "name": "Lakshmanan",
+      "character": "dwight",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "idle",
+      "action": "awaiting",
+      "progress": 1,
+      "currentStation": "desk",
+      "ptyId": "pty-lakshmanan-mxahjy3b",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)"
+    }
+  ],
+  "archived": [],
+  "restorable": [],
+  "queues": {
+    "god": [
+      {
+        "id": "q-1796483278831-9",
+        "text": "# PHOENIXORA – Feature Enhancement Prompt\n## Custom Event Management & Professional Invoice Generator\n\nAct as a Senior Full-Stack Developer and SaaS Product Engineer.\n\nI already have an existing PHOENIXORA SaaS website. I want to add two new features to the existing Studio Owner Dashboard.\n\nIMPORTANT:\n- Do NOT rebuild the entire website.\n- Do NOT delete or modify existing working features.\n- Preserve the existing PHOENIXORA branding, UI, colors, typography, navigation, and responsive layout.\n- Integrate these features into the existing project.\n- Reuse the existing authentication, database, and backend architecture wherever possible.\n- Implement real working functionality, not just static UI.\n\n# FEATURE 1: CUSTOM EVENT MANAGEMENT\n\nCreate an Event Management section inside the Studio Owner Dashboard.\n\n### Default Events\n\nInitially provide these event categories:\n\n1. Wedding\n2. Pre-Wedding\n3. Engagement\n4. Reception\n5. Birthday\n6. Baby Shoot\n7. Maternity Shoot\n8. Outdoor Photography\n9. Photoshop / Photo Editing\n\n### Add Custom Event\n\nAdd a prominent \"+ Add Event\" button.\n\nWhen the Studio Owner clicks it, open a modal or form containing:\n\n- Event Name (required)\n- Event Description (optional)\n- Event Price (optional)\n- Event Status (Active / Inactive)\n\nAdd a Save Event button.\n\n### Event Management Actions\n\nAllow Studio Owners to:\n\n- Create new events.\n- Edit existing events.\n- Delete custom events.\n- Activate or deactivate events.\n- Search events.\n- Filter active and inactive events.\n\n### Important Multi-Tenant Security\n\nEvery event must belong to its respective Studio Owner.\n\nStudio A must never access Studio B's events.\n\nImplement studio-level data isolation on the backend, not only in the frontend.\n\nDefault events should be available to new studios, while custom events must remain private to their studio.\n\n# FEATURE 2: PROFESSIONAL INVOICE GENERATOR\n\nCreate a dedicated Invoice Management section in the Studio Owner Dashboard.\n\n### Invoice Creation Form\n\nInclude the following fields:\n\nSTUDIO DETAILS:\n- Studio Name\n- Studio Logo\n- Studio Address\n- Phone Number\n- Email Address\n\nCUSTOMER DETAILS:\n- Customer Name\n- Customer Phone Number\n- Customer Address (optional)\n\nINVOICE DETAILS:\n- Automatically Generated Invoice Number\n- Invoice Date\n- Event Date\n- Event Type (populate from the Event Management module)\n- Service Description\n\nPAYMENT DETAILS:\n- Total Amount\n- Advance Amount\n- Balance Amount (automatically calculated)\n- Payment Status (Paid / Partially Paid / Unpaid)\n\n### Calculation Logic\n\nBalance Amount = Total Amount - Advance Amount.\n\nAutomatically update the balance when the total or advance amount changes.\n\nValidate that the advance amount cannot exceed the total amount.\n\n### Invoice Preview\n\nBefore generating an invoice, display a professional invoice preview.\n\nDesign requirements:\n\n- Premium and professional layout.\n- Clean white invoice document.\n- PHOENIXORA branding.\n- Studio logo.\n- Customer details.\n- Invoice number.\n- Event information.\n- Payment breakdown.\n- Total and balance amounts.\n- Signature area.\n- Optional payment terms.\n\nThe invoice should be suitable for printing and sharing with customers.\n\n### PDF DOWNLOAD – CRITICAL REQUIREMENT\n\nThe invoice PDF download must actually work.\n\nImplement a reliable PDF generation solution using an appropriate PDF library such as jsPDF or an equivalent server-side PDF generator.\n\nRequirements:\n\n1. Generate a real PDF document.\n2. Preserve proper formatting and alignment.\n3. Support multiple invoice line items if applicable.\n4. Include the studio logo where available.\n5. Support A4 page size.\n6. Provide a working Download PDF button.\n7. Provide a Print Invoice button.\n8. Provide a Preview Invoice button.\n9. Generate a unique invoice filename.\n10. Handle PDF generation errors properly.\n\nDo not create a fake download button.\n\nDo not simply print the HTML page and call it a PDF.\n\nTest that the generated PDF can actually be downloaded and opened.\n\n### Invoice Management\n\nCreate an invoice history page with:\n\n- Invoice Number\n- Customer Name\n- Event Type\n- Invoice Date\n- Total Amount\n- Advance Amount\n- Balance Amount\n- Payment Status\n- Actions\n\nActions:\n- View Invoice\n- Edit Invoice\n- Download PDF\n- Print Invoice\n- Delete Invoice (with confirmation)\n\nAdd search, date filters, and payment status filters.\n\n### AUTOMATIC INVOICE NUMBER\n\nGenerate unique sequential invoice numbers per studio.\n\nExample:\n- PNX-INV-0001\n- PNX-INV-0002\n- PNX-INV-0003\n\nPrevent duplicate invoice numbers, including when multiple invoices are created simultaneously.\n\n# DATABASE REQUIREMENTS\n\nUse the existing database architecture.\n\nAdd or update appropriate collections/tables for:\n\nEvents:\n- eventId\n- studioId\n- eventName\n- description\n- price\n- status\n- createdAt\n- updatedAt\n\nInvoices:\n- invoiceId\n- studioId\n- invoiceNumber\n- customerDetails\n- studioDetails\n- eventId\n- eventDate\n- invoiceDate\n- serviceDescription\n- totalAmount\n- advanceAmount\n- balanceAmount\n- paymentStatus\n- createdAt\n- updatedAt\n\nImplement proper validation and database indexes.\n\n# USER INTERFACE\n\nFollow the existing PHOENIXORA design system.\n\nAdd two dashboard navigation items:\n\n1. Events\n2. Invoices\n\nMake sure:\n- Fully responsive design.\n- Mobile-friendly forms.\n- Proper loading states.\n- Success notifications.\n- Error notifications.\n- Empty states.\n- Confirmation dialogs.\n- Consistent buttons and icons.\n\n# TESTING REQUIREMENTS\n\nTest the following scenarios:\n\nEVENTS:\n- Create a custom event.\n- Edit an event.\n- Delete an event.\n- Verify studio-level event isolation.\n\nINVOICES:\n- Create an invoice.\n- Verify automatic invoice numbering.\n- Verify balance calculations.\n- Test paid, partially paid, and unpaid statuses.\n- Generate and download PDF.\n- Open the downloaded PDF.\n- Print invoice.\n- Verify invoice history.\n- Verify that one studio cannot access another studio's invoices.\n\n# FINAL INSTRUCTION\n\nFirst inspect the existing PHOENIXORA codebase and understand its current architecture.\n\nThen implement both features without breaking existing functionality.\n\nDo not replace the existing website with a new template.\n\nAfter implementation:\n- Explain which files were modified.\n- Explain any database changes.\n- List completed features.\n- Report test results.\n- Identify any remaining configuration requirements.\n\nThe result must be production-oriented, secure, fully functional, and consistent with PHOENIXORA's premium SaaS identity.",
+        "ts": 1796483278831,
+        "manual": true
+      }
+    ]
+  },
+  "selectedId": "god"
+}

@@ -1,0 +1,70 @@
+services:
+  - type: web
+    name: phoenixora-backend
+    runtime: node
+    plan: starter
+    rootDir: backend
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: MONGODB_URI
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: ADMIN_ALLOWED_ORIGINS
+        value: https://admin.phoenixora.com
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: JWT_ADMIN_SECRET
+        generateValue: true
+      - key: MFA_ENCRYPTION_KEY
+        generateValue: true
+      - key: JWT_GALLERY_SECRET
+        generateValue: true
+      - key: CF_ACCESS_ENABLED
+        value: "true"
+      - key: CF_ACCESS_TEAM_DOMAIN
+        sync: false
+      - key: CF_ACCESS_AUD
+        sync: false
+      - key: CF_ACCESS_ALLOWED_EMAILS
+        sync: false
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET_NAME
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: RAZORPAY_PLAN_ID_STARTER_MONTHLY
+        sync: false
+      - key: RAZORPAY_PLAN_ID_STARTER_ANNUAL
+        sync: false
+      - key: RAZORPAY_PLAN_ID_PROFESSIONAL_MONTHLY
+        sync: false
+      - key: RAZORPAY_PLAN_ID_PROFESSIONAL_ANNUAL
+        sync: false
+      - key: RAZORPAY_PLAN_ID_BUSINESS_MONTHLY
+        sync: false
+      - key: RAZORPAY_PLAN_ID_BUSINESS_ANNUAL
+        sync: false
+      - key: ADMIN_BOOTSTRAP_TOKEN
+        sync: false
+      - key: ADMIN_RECOVERY_TOKEN
+        sync: false

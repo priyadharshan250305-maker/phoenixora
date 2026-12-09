@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-05T16:38:51.277Z",
+  "agents": [
+    {
+      "id": "god",
+      "name": "Tamil",
+      "character": "michael",
+      "accent": "lemon",
+      "description": "god — runs the floor, triages requests, escalates only critical calls to you",
+      "project": "hive",
+      "tmuxTarget": "",
+      "cwd": "C:\\Users\\priya\\OneDrive\\Desktop\\phoeniora",
+      "status": "working",
+      "action": "edited 1 file (memory.md) (ctrl+o to expand)",
+      "progress": 1,
+      "currentStation": "desk",
+      "ptyId": "pty-god",
+      "command": "agy --model \"Gemini 3.8 Flash (Medium)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (Medium)",
+      "isGod": true
+    },
+    {
+      "id": "yuvaraj-mxahi62d",
+      "name": "Yuvaraj",
+      "character": "jim",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "idle",
+      "action": "awaiting",
+      "progress": 1,
+      "currentStation": "desk",
+      "ptyId": "pty-yuvaraj-mxahi62d",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)"
+    },
+    {
+      "id": "lakshmanan-mxahjy3b",
+      "name": "Lakshmanan",
+      "character": "dwight",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "idle",
+      "action": "awaiting",
+      "progress": 1,
+      "currentStation": "desk",
+      "ptyId": "pty-lakshmanan-mxahjy3b",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)"
+    }
+  ],
+  "archived": [],
+  "restorable": [],
+  "queues": {
+    "god": [
+      {
+        "id": "q-1796488730771-14",
+        "text": "# PHOENIXORA – Client Photo Proofing & Favorites Selection System\n\nAct as a Senior Full-Stack Developer and SaaS Product Engineer.\n\nI have an existing PHOENIXORA Studio Management SaaS application.\n\nI want to upgrade the existing Client Galleries module with a complete professional Client Photo Proofing and Favorites Selection System.\n\nIMPORTANT:\nDo not rebuild the website.\nDo not remove existing features.\nPreserve the current PHOENIXORA branding, dark UI, sidebar, dashboard, and existing functionality.\n\nInspect the existing codebase and integrate the following features into the existing architecture.\n\n## 1. STUDIO OWNER – PHOTO UPLOAD\n\nInside the Studio Owner Dashboard, allow uploading photos directly into a specific Client Gallery.\n\nUpload options:\n\n- Upload Photos button.\n- Drag and drop upload.\n- Multiple photo selection.\n- JPG, JPEG, PNG and supported RAW formats.\n- Upload progress bar.\n- Individual upload status.\n- Upload cancellation.\n- Retry failed uploads.\n- Photo thumbnails and previews.\n- Bulk upload.\n- Remove photos from a gallery.\n\nAllow two upload methods:\n\n1. Upload new photos directly from the computer.\n2. Select existing photos from the Cloud Photos library.\n\nIMPORTANT:\nWhen uploading from Cloud Photos, do not create unnecessary duplicate storage copies. Link existing objects to the gallery using database references.\n\nThe Studio Owner must be able to see all uploaded photos inside the selected gallery.\n\n## 2. CREATE CLIENT GALLERY\n\nWhen creating a gallery, include:\n\n- Gallery Name.\n- Client Name.\n- Client Email.\n- Client Phone (optional).\n- Event Type.\n- Event Date.\n- Gallery Description.\n- Gallery Cover Photo.\n- Password Protection.\n- Expiry Date.\n- Watermark Setting.\n- Client Selection Limit (optional).\n\nGenerate a unique, shareable client gallery URL.\n\nExample:\nhttps://phoenixora.com/gallery/unique-gallery-token\n\nThe gallery must be private and accessible only through its authorized share link and password when enabled.\n\n## 3. CLIENT PHOTO VIEWING PAGE\n\nWhen the client opens the shared gallery link, display a beautiful, responsive photography gallery.\n\nShow:\n\n- Studio Name and Logo.\n- Gallery Name.\n- Event Name.\n- Event Date.\n- Gallery Cover.\n- Total Photo Count.\n- Photo Grid.\n- Full-screen Photo Viewer.\n- Next and Previous navigation.\n- Zoom option.\n- Favorites Selection.\n\nThe client should not need to create a Studio Owner account to select photos.\n\n## 4. PHOTO FAVORITES SYSTEM\n\nAdd a Heart icon or Checkbox to every photo.\n\nClient interactions:\n\n- Click Heart to select a photo.\n- Click again to remove it from favorites.\n- Clearly highlight selected photos.\n- Display a selected-photo counter.\n- Allow filtering All Photos and Favorites.\n- Add a dedicated Favorites section.\n- Persist selections when the client refreshes the page.\n- Support mobile and desktop screens.\n\nUse unique photo IDs to track selections.\n\nPrevent duplicate favorites.\n\nIf multiple clients or devices access the same gallery, keep their selections separated by client/session identity where applicable.\n\n## 5. SELECTED PHOTOS PANEL\n\nCreate a dedicated Favorites panel.\n\nDisplay:\n\n- Selected photo thumbnails.\n- Photo numbers.\n- Total selected photos.\n- Remove from favorites option.\n- Clear selection option with confirmation.\n\nIf the Studio Owner has configured a maximum selection limit, enforce it.\n\nShow a clear message when the selection limit is reached.\n\n## 6. SUBMIT FAVORITES\n\nAdd a prominent button:\n\n\"SUBMIT MY FAVORITES\"\n\nBefore submitting, show a confirmation dialog.\n\nExample:\n\n\"You have selected 45 photos. Are you sure you want to submit your final selection?\"\n\nAfter confirmation:\n\n- Save all selected photo IDs to the database.\n- Record submission date and time.\n- Change submission status to Submitted.\n- Lock further changes by default.\n- Display a successful submission message.\n- Provide a submission reference number.\n- Notify the Studio Owner.\n\nAllow the Studio Owner to reopen selection if changes are needed.\n\nDo not lose submitted selections if the client refreshes or closes the browser.\n\n## 7. STUDIO OWNER – FAVORITES MANAGEMENT\n\nInside the Studio Owner Dashboard, add a Favorites section to every Client Gallery.\n\nDisplay:\n\n- Total gallery photos.\n- Total selected photos.\n- Submission status.\n- Submission date.\n- Client information.\n\nCreate a dedicated Favorites collection automatically after successful submission.\n\nExample:\n\nWedding Memories/\n    All Photos/\n    Favorites/\n        Photo_001.jpg\n        Photo_005.jpg\n        Photo_012.jpg\n\nThis should initially be a logical database collection referencing the original Cloud Storage objects, not unnecessary physical duplicates.\n\nAllow the Studio Owner to:\n\n- View all favorites.\n- Preview selected photos.\n- Remove a favorite if authorized.\n- Reopen client selection.\n- View submission history.\n- Download selected photos.\n\n## 8. DOWNLOAD FAVORITES AS ZIP\n\nThis is a critical feature.\n\nAdd a working button:\n\n\"DOWNLOAD SELECTED PHOTOS\"\n\nWhen clicked:\n\n1. Retrieve only the submitted favorite photo IDs.\n2. Verify the Studio Owner's authorization.\n3. Fetch the corresponding original photos securely from Cloudflare R2.\n4. Generate a ZIP archive.\n5. Preserve original image quality.\n6. Use meaningful filenames.\n7. Trigger a real browser download.\n\nExample filename:\n\nWedding_Memories_Favorites.zip\n\nUse a reliable ZIP generation solution such as JSZip or a suitable server-side streaming ZIP library.\n\nFor large galleries, use server-side streaming or background ZIP generation to avoid browser memory issues.\n\nDisplay download progress and handle errors.\n\nDo not create a fake download button.\n\n## 9. GALLERY ANALYTICS\n\nDisplay:\n\n- Total Views.\n- Total Photos.\n- Total Favorites.\n- Selection Completion.\n- Last Accessed Date.\n- Submission Status.\n\nTrack gallery views without counting every refresh as a separate unique client unnecessarily.\n\n## 10. CLOUD STORAGE INTEGRATION\n\nUse the existing Cloudflare R2 integration.\n\nRequirements:\n\n- Private bucket access.\n- Secure photo delivery.\n- Presigned URLs.\n- Upload validation.\n- Download authorization.\n- Secure ZIP generation.\n- No public exposure of storage credentials.\n- Avoid duplicate storage objects.\n- Maintain original photos.\n\n## 11. DATABASE DESIGN\n\nUse the existing database architecture.\n\nImplement or update:\n\nGalleries:\n- galleryId\n- studioId\n- clientName\n- eventType\n- eventDate\n- galleryToken\n- passwordHash (when applicable)\n- expiryDate\n- status\n- createdAt\n\nPhotos:\n- photoId\n- studioId\n- galleryId\n- storageKey\n- fileName\n- thumbnailKey\n- fileSize\n- uploadedAt\n\nFavorites:\n- favoriteId\n- galleryId\n- photoId\n- clientSessionId\n- createdAt\n\nSubmissions:\n- submissionId\n- galleryId\n- clientSessionId\n- selectedPhotoIds\n- submissionStatus\n- submittedAt\n- submissionReference\n\nImplement proper indexes and server-side authorization.\n\nEnsure strict studio-level data isolation.\n\n## 12. SECURITY AND RELIABILITY\n\n- Validate gallery access.\n- Protect private galleries.\n- Prevent unauthorized downloads.\n- Validate all uploaded files.\n- Verify ownership of photo IDs.\n- Prevent cross-studio data access.\n- Protect against duplicate submissions.\n- Add rate limiting.\n- Handle expired gallery links.\n- Secure client sessions.\n- Maintain audit logs.\n\n## 13. TESTING\n\nTest the complete workflow:\n\n1. Studio Owner creates a gallery.\n2. Studio Owner uploads 100 photos.\n3. Studio Owner shares the client link.\n4. Client opens the link.\n5. Client selects 20 favorite photos.\n6. Client submits favorites.\n7. Studio Owner receives notification.\n8. Favorites collection appears.\n9. Studio Owner downloads the ZIP.\n10. Verify that the ZIP contains exactly the 20 selected original photos.\n11. Verify the downloaded images open correctly.\n12. Verify that another studio cannot access this gallery.\n\nTest desktop and mobile.\n\n## FINAL REQUIREMENT\n\nInspect the existing PHOENIXORA project before making changes.\n\nImplement the complete workflow using real backend APIs and database persistence.\n\nPreserve all existing working functionality.\n\nAfter completion, report:\n- Files modified.\n- Database changes.\n- New API endpoints.\n- Cloud storage changes.\n- Features implemented.\n- Tests performed.\n- Any remaining setup requirements.\n\nThe finished experience should feel like a premium professional photography client proofing platform.\n\nPHOENIXORA – Create. Store. Share. Grow.",
+        "ts": 1796488730771
+      }
+    ]
+  },
+  "selectedId": "god"
+}

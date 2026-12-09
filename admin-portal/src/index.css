@@ -1,0 +1,105 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #080B14;
+    color: #F8FAFC;
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    @apply bg-[#111827]/70 backdrop-blur-xl border border-white/10 rounded-2xl shadow-glass;
+  }
+
+  .glass-panel-hover {
+    @apply glass-panel transition-all duration-300 hover:border-[#F59E0B]/40 hover:bg-[#111827]/85;
+  }
+
+  .phoenix-gradient-text {
+    @apply bg-gradient-to-r from-[#F8FAFC] via-[#FBBF24] to-[#F59E0B] bg-clip-text text-transparent;
+  }
+
+  .tech-gradient-text {
+    @apply bg-gradient-to-r from-[#3B82F6] via-[#60A5FA] to-[#F59E0B] bg-clip-text text-transparent;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm
+      bg-gradient-to-r from-[#F59E0B] to-[#D97706] text-[#080B14]
+      hover:from-[#FBBF24] hover:to-[#F59E0B]
+      shadow-[0_0_24px_rgba(245,158,11,0.28)] hover:shadow-[0_0_32px_rgba(245,158,11,0.45)]
+      transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm
+      bg-white/5 text-[#F8FAFC] border border-white/15
+      hover:bg-white/10 hover:border-white/25
+      transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .input-field {
+    @apply w-full px-3.5 py-2.5 rounded-xl bg-[#080B14]/80 border border-white/10
+      text-[#F8FAFC] placeholder-[#94A3B8]/60 text-sm
+      focus:outline-none focus:border-[#F59E0B]/70 focus:ring-2 focus:ring-[#F59E0B]/20
+      transition-all duration-200;
+  }
+}
+
+/* Custom subtle dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080B14;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 158, 11, 0.5);
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body.printing-invoice * {
+    visibility: hidden !important;
+  }
+
+  body.printing-invoice #invoice-a4-print-area,
+  body.printing-invoice #invoice-a4-print-area * {
+    visibility: visible !important;
+  }
+
+  body.printing-invoice #invoice-a4-print-area {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: visible !important;
+  }
+}

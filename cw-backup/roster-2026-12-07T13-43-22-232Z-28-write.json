@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-07T13:43:12.254Z",
+  "agents": [
+    {
+      "id": "god",
+      "name": "Tamil",
+      "character": "michael",
+      "accent": "lemon",
+      "description": "god — runs the floor, triages requests, escalates only critical calls to you",
+      "project": "hive",
+      "tmuxTarget": "",
+      "cwd": "C:\\Users\\priya\\OneDrive\\Desktop\\phoeniora",
+      "status": "idle",
+      "action": "idle",
+      "progress": 0,
+      "currentStation": "desk",
+      "ptyId": "pty-god",
+      "command": "agy --model \"Gemini 3.8 Flash (Medium)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (Medium)",
+      "isGod": true
+    },
+    {
+      "id": "yuvaraj-mxahi62d",
+      "name": "Yuvaraj",
+      "character": "jim",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "idle",
+      "action": "awaiting",
+      "progress": 0,
+      "currentStation": "desk",
+      "ptyId": "pty-yuvaraj-mxahi62d",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)",
+      "archived": false
+    },
+    {
+      "id": "lakshmanan-mxahjy3b",
+      "name": "Lakshmanan",
+      "character": "dwight",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "idle",
+      "action": "awaiting",
+      "progress": 0,
+      "currentStation": "desk",
+      "ptyId": "pty-lakshmanan-mxahjy3b",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)",
+      "archived": false
+    }
+  ],
+  "archived": [],
+  "restorable": [],
+  "queues": {
+    "god": [
+      {
+        "id": "q-1796650988253-7",
+        "text": "# PHOENIXORA – Fix Backend API Server Error (500)\n\nAct as a senior full-stack developer and debug my existing PHOENIXORA SaaS application.\n\n## Current Problem\n\nThe PHOENIXORA login page loads successfully, but it displays this error:\n\n\"API server unavailable (500). Make sure the PHOENIXORA backend is running on port 5000.\"\n\nThe frontend is accessible, but the backend API is not responding correctly.\n\n## Your Tasks\n\n### 1. Inspect Existing Project\n- Inspect the complete existing project folder structure.\n- Identify the frontend and backend directories.\n- Locate backend entry files such as server.js, index.js or app.js.\n- Locate all package.json files and inspect their scripts.\n- Identify the actual backend framework and API port.\n- Do not assume the project structure.\n\n### 2. Diagnose Backend Error\nCheck:\n- Whether the backend server starts successfully",
+        "ts": 1796650988253,
+        "manual": true
+      }
+    ]
+  },
+  "selectedId": "god"
+}

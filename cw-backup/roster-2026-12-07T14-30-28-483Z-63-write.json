@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-07T14:30:25.881Z",
+  "agents": [
+    {
+      "id": "god",
+      "name": "Tamil",
+      "character": "michael",
+      "accent": "lemon",
+      "description": "god — runs the floor, triages requests, escalates only critical calls to you",
+      "project": "hive",
+      "tmuxTarget": "",
+      "cwd": "C:\\Users\\priya\\OneDrive\\Desktop\\phoeniora",
+      "status": "working",
+      "action": "edited 2 files (tasks.json,...) (ctrl+o to expand)",
+      "progress": 1,
+      "currentStation": "desk",
+      "ptyId": "pty-god",
+      "command": "agy --model \"Gemini 3.8 Flash (Medium)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (Medium)",
+      "isGod": true
+    },
+    {
+      "id": "yuvaraj-mxahi62d",
+      "name": "Yuvaraj",
+      "character": "jim",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "idle",
+      "action": "awaiting",
+      "progress": 1,
+      "currentStation": "desk",
+      "ptyId": "pty-yuvaraj-mxahi62d",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)",
+      "archived": false
+    },
+    {
+      "id": "lakshmanan-mxahjy3b",
+      "name": "Lakshmanan",
+      "character": "dwight",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "working",
+      "action": "update admin telemetry, seeding, and configs",
+      "progress": 1,
+      "currentStation": "desk",
+      "ptyId": "pty-lakshmanan-mxahjy3b",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)",
+      "archived": false
+    }
+  ],
+  "archived": [],
+  "restorable": [],
+  "queues": {
+    "god": [
+      {
+        "id": "q-1796653808258-23",
+        "text": "# PHOENIXORA SUPER ADMIN PORTAL – FIX BLANK WHITE SCREEN\n\nAct as a senior React.js, Vite and full-stack debugging engineer.\n\nI have an existing PHOENIXORA Super Admin Portal project.\n\n## Current Issue\n\nI successfully ran:\n\n`npm.cmd install`\n\nThen:\n\n`npm.cmd run dev`\n\nThe Vite development server started, and the browser opened:\n\n`http://localhost:5174`\n\nHowever, the page displays only a completely blank white screen.\n\nI need you to inspect and fix the actual root cause.\n\n## 1. Inspect the Existing Project\n\nInspect the complete admin-portal project, including:\n\n- package.json\n- src/main.jsx or src/main.tsx\n- App.jsx or App.tsx\n- index.html\n- All",
+        "ts": 1796653808258,
+        "manual": true
+      }
+    ]
+  },
+  "selectedId": "god"
+}

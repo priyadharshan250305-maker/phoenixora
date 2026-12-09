@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-07T14:23:11.702Z",
+  "agents": [
+    {
+      "id": "god",
+      "name": "Tamil",
+      "character": "michael",
+      "accent": "lemon",
+      "description": "god — runs the floor, triages requests, escalates only critical calls to you",
+      "project": "hive",
+      "tmuxTarget": "",
+      "cwd": "C:\\Users\\priya\\OneDrive\\Desktop\\phoeniora",
+      "status": "working",
+      "action": "edited 2 files (tasks.json,...) (ctrl+o to expand)",
+      "progress": 1,
+      "currentStation": "desk",
+      "ptyId": "pty-god",
+      "command": "agy --model \"Gemini 3.8 Flash (Medium)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (Medium)",
+      "isGod": true
+    },
+    {
+      "id": "yuvaraj-mxahi62d",
+      "name": "Yuvaraj",
+      "character": "jim",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "idle",
+      "action": "awaiting",
+      "progress": 1,
+      "currentStation": "desk",
+      "ptyId": "pty-yuvaraj-mxahi62d",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)",
+      "archived": false
+    },
+    {
+      "id": "lakshmanan-mxahjy3b",
+      "name": "Lakshmanan",
+      "character": "dwight",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "working",
+      "action": "update admin telemetry, seeding, and configs",
+      "progress": 1,
+      "currentStation": "desk",
+      "ptyId": "pty-lakshmanan-mxahjy3b",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)",
+      "archived": false
+    }
+  ],
+  "archived": [],
+  "restorable": [],
+  "queues": {
+    "god": [
+      {
+        "id": "q-1796653391199-18",
+        "text": "# PHOENIXORA – Locate and Connect Existing Super Admin Dashboard\n\nI previously implemented a Super Admin system for PHOENIXORA. I am the platform owner, and I need to access and monitor the complete SaaS platform.\n\nDo not create a duplicate dashboard. First inspect the existing project and locate the already implemented Super Admin dashboard.\n\n## 1. Find Super Admin Access\n- Identify the existing Super Admin frontend route.\n- Identify whether a separate admin application or domain exists.\n- Find the correct login page and authentication flow.\n- Tell me the exact URL to open the Super Admin Dashboard.\n- If the dashboard exists but has no accessible entry point, provide a secure way for the authorized platform owner to access it.\n- Do not expose Super Admin access in the public Studio Owner navigation.\n- Do not invent URLs or credentials.\n\n## 2. Verify Dashboard Features\n\nThe Super Admin Dashboard must display real database information:\n\n**Platform Overview**\n- Total registered studios.\n- Total active studios.\n- Total inactive studios.\n- Total registered users.\n- Currently active login sessions.\n- Total subscriptions.\n\n**Studio Management**\n- Studio name.\n- Owner name and email.\n- Registration date.\n- Account status.\n- Subscription plan.\n- Storage usage.\n\n**Subscription Management**\n- Free, Starter, Professional and Business plan counts.\n- Active subscriptions.\n- Cancelled subscriptions.\n- Expired subscriptions.\n- Failed payments.\n- Renewal information.\n\n**Payment and Revenue**\n- Total successful payments.\n- Monthly recurring revenue.\n- Total collected revenue.\n- Payment history.\n- Refunds and failed transactions.\n\n**Storage Monitoring**\n- Total storage consumed.\n- Storage consumed by each studio.\n- Total uploaded photos.\n- Storage quota usage.\n\n## 3. Security\n- Only the authorized Super Admin can access this dashboard.\n- Verify permissions on the backend for every admin API.\n- Never expose passwords, session tokens or payment secrets.\n- Preserve existing authentication and role-based access.\n- Do not bypass login or create an insecure public admin route.\n\n## 4. Final Instructions\n\nFirst inspect what is already implemented.\n\nIf the dashboard exists, tell me exactly how to open it and log in.\n\nIf some features are missing, implement only those missing features without rebuilding the existing application.\n\nDo not use fake statistics or mock subscription data. All dashboard values must come from actual database records and verified payment records.\n\nFinally, provide:\n1. Exact Super Admin URL.\n2. Login instructions.\n3. Available dashboard features.\n4. Any missing configuration or deployment requirements.",
+        "ts": 1796653391199
+      }
+    ]
+  },
+  "selectedId": "god"
+}

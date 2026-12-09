@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-05T18:12:49.405Z",
+  "agents": [
+    {
+      "id": "god",
+      "name": "Tamil",
+      "character": "michael",
+      "accent": "lemon",
+      "description": "god — runs the floor, triages requests, escalates only critical calls to you",
+      "project": "hive",
+      "tmuxTarget": "",
+      "cwd": "C:\\Users\\priya\\OneDrive\\Desktop\\phoeniora",
+      "status": "working",
+      "action": "edited 2 files (tasks.json,...) (ctrl+o to expand)",
+      "progress": 3,
+      "currentStation": "desk",
+      "ptyId": "pty-god",
+      "command": "agy --model \"Gemini 3.8 Flash (Medium)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (Medium)",
+      "isGod": true
+    },
+    {
+      "id": "yuvaraj-mxahi62d",
+      "name": "Yuvaraj",
+      "character": "jim",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "idle",
+      "action": "awaiting",
+      "progress": 2,
+      "currentStation": "desk",
+      "ptyId": "pty-yuvaraj-mxahi62d",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)"
+    },
+    {
+      "id": "lakshmanan-mxahjy3b",
+      "name": "Lakshmanan",
+      "character": "dwight",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "idle",
+      "action": "awaiting",
+      "progress": 2,
+      "currentStation": "desk",
+      "ptyId": "pty-lakshmanan-mxahjy3b",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)"
+    }
+  ],
+  "archived": [],
+  "restorable": [],
+  "queues": {
+    "lakshmanan-mxahjy3b": [
+      {
+        "id": "q-1796494368891-25",
+        "text": "# PHOENIXORA – Private Super Admin Security Architecture\n\nAct as a Senior Cybersecurity Engineer and SaaS Security Architect.\n\nI want to completely separate the PHOENIXORA Super Admin Panel from the public website and Studio Owner Dashboard.\n\nCRITICAL REQUIREMENTS:\n\n1. REMOVE PUBLIC SUPER ADMIN ACCESS\n\n- Remove all Super Admin links from the public homepage.\n- Remove Super Admin navigation from Studio Owner dashboards.\n- Do not display Super Admin login buttons anywhere publicly.\n- Do not expose admin functionality through public navigation.\n- Studio Owners must never see Super Admin features.\n\n2. SEPARATE ADMIN PORTAL\n\nConfigure a separate private admin application.\n\nPreferred domain:\nadmin.phoenixora.com\n\nDo not use a publicly advertised admin entry point.\n\nKeep the admin frontend separate from the customer-facing application where practical.\n\n3. ZERO TRUST ACCESS CONTROL\n\nIntegrate Cloudflare Access / Zero Trust if supported by the hosting architecture.\n\nRequirements:\n- Only explicitly authorized identities can reach the admin application.\n- Require strong authentication.\n- Enable MFA.\n- Restrict access to approved administrator identities.\n- Deny unauthorized requests before serving the admin application.\n\n4. BACKEND SECURITY\n\nImplement strict server-side authorization.\n\n- Verify the authenticated user's role on every admin API request.\n- Never trust frontend role information.\n- Never trust localStorage or client-side role flags.\n- Use secure session management.\n- Protect against privilege escalation.\n- Apply rate limiting.\n- Validate every sensitive operation.\n- Prevent unauthorized access to user, studio, payment and subscription records.\n\n5. SUPER ADMIN ACCOUNT\n\n- Create Super Admin accounts through a secure, controlled provisioning process.\n- Never allow public registration as Super Admin.\n- Never grant Super Admin permissions based only on an email address.\n- Require MFA.\n- Store passwords using secure password hashing.\n- Do not expose credentials or secrets in frontend code.\n\n6. ADMIN SESSION PROTECTION\n\n- Secure, HttpOnly, SameSite cookies.\n- Short-lived sessions.\n- Session revocation.\n- Automatic expiration.\n- Secure logout.\n- Audit logging of administrative actions.\n\n7. SECURITY MONITORING\n\nLog:\n- Successful admin login.\n- Failed login attempts.\n- MFA failures.\n- Session revocation.\n- User suspension.\n- Subscription changes.\n- Payment-related administrative actions.\n- Unauthorized access attempts.\n\n8. IMPORTANT TESTS\n\nTest:\n- Public users cannot access the admin application.\n- Studio Owners cannot access Super Admin APIs.\n- Direct URL access without authorization is denied.\n- Changing frontend role values cannot grant admin access.\n- Unauthorized API requests return HTTP 401 or 403 as appropriate.\n- Expired sessions cannot access admin features.\n- MFA is enforced.\n\nIMPORTANT:\n\nDo not rely on hiding the URL as the only security mechanism.\n\nDo not create a fake hidden admin button or an insecure secret frontend route.\n\nImplement defense in depth using separate admin access, identity verification, MFA, backend authorization, and audit logging.\n\nPreserve all existing PHOENIXORA functionality.\n\nBefore implementation, inspect the existing authentication and deployment architecture and explain any infrastructure configuration required.",
+        "ts": 1796494368891
+      }
+    ]
+  },
+  "selectedId": "lakshmanan-mxahjy3b"
+}

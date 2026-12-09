@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-07T14:09:33.046Z",
+  "agents": [
+    {
+      "id": "god",
+      "name": "Tamil",
+      "character": "michael",
+      "accent": "lemon",
+      "description": "god — runs the floor, triages requests, escalates only critical calls to you",
+      "project": "hive",
+      "tmuxTarget": "",
+      "cwd": "C:\\Users\\priya\\OneDrive\\Desktop\\phoeniora",
+      "status": "working",
+      "action": "edited 2 files (tasks.json,...) (ctrl+o to expand)",
+      "progress": 1,
+      "currentStation": "desk",
+      "ptyId": "pty-god",
+      "command": "agy --model \"Gemini 3.8 Flash (Medium)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (Medium)",
+      "isGod": true
+    },
+    {
+      "id": "yuvaraj-mxahi62d",
+      "name": "Yuvaraj",
+      "character": "jim",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "idle",
+      "action": "awaiting",
+      "progress": 1,
+      "currentStation": "desk",
+      "ptyId": "pty-yuvaraj-mxahi62d",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)",
+      "archived": false
+    },
+    {
+      "id": "lakshmanan-mxahjy3b",
+      "name": "Lakshmanan",
+      "character": "dwight",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "working",
+      "action": "update admin telemetry, seeding, and configs",
+      "progress": 1,
+      "currentStation": "desk",
+      "ptyId": "pty-lakshmanan-mxahjy3b",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)",
+      "archived": false
+    }
+  ],
+  "archived": [],
+  "restorable": [],
+  "queues": {
+    "god": [
+      {
+        "id": "q-1796652572539-13",
+        "text": "# PHOENIXORA – Simplify Client Gallery and Photo Upload System\n\nAct as a senior UI/UX designer and full-stack developer.\n\nI want to simplify the existing PHOENIXORA Client Gallery module. Make the changes directly in my existing project without rebuilding the application.\n\n## 1. Remove Separate Cloud Photos Section\n\n- Remove the separate \"Cloud Photos\" navigation item from the Studio Owner sidebar.\n- Remove the \"Add from Cloud Photos\" button from Client Galleries.\n- Remove any separate manual Cloud Photos upload workflow from the user interface.\n- Do not create two different photo upload locations.\n- Cloud storage must work automatically in the background.\n\nIMPORTANT: Removing the Cloud Photos UI must NOT delete existing uploaded photos or stored data. Preserve all existing files and database records.\n\n## 2. Client Gallery – One Simple Workflow\n\nThe Client Galleries section must be the only place where Studio Owners manage client photos.\n\nStudio Owner workflow:\n\n1. Open Client Galleries.\n2. Click \"Create Gallery\".\n3. Enter Client Name, Event Name and Event Date.\n4. Create the gallery.\n5. Open the gallery.\n6. Click \"Upload Photos\".\n7. Select photos from the computer.\n8. Upload and save them directly to cloud storage.\n\nEach client must have a separate gallery.\n\nExample:\n\nClient Galleries\n- Client A – Wedding Gallery\n- Client B – Reception Gallery\n- Client C – Birthday Gallery\n\nEach gallery must contain only its respective client's photos.\n\n## 3. Make Photo Upload Extremely Simple\n\nRedesign the current upload area.\n\nRemove the large, complicated drag-and-drop upload panel.\n\nUse a clean, compact upload interface:\n\n- One clearly visible \"Upload Photos\" button.\n- Clicking it should open the computer's file picker.\n- Allow selecting multiple photos at once.\n- Support JPG, JPEG, PNG and RAW formats supported by the existing backend.\n- Show a simple upload progress indicator.\n- Show the number of uploaded photos.\n- Show upload success and failure messages.\n- Allow retrying failed uploads.\n- Avoid unnecessary tabs, buttons, panels and complicated options.\n\nDrag-and-drop can remain as an optional convenience, but the main workflow must be the simple Upload Photos button.\n\n## 4. Automatic Cloud Storage\n\nWhen the Studio Owner uploads photos:\n\n- Store original photos directly in the configured cloud object storage.\n- Do not require the Studio Owner to visit another Cloud Photos page.\n- Do not upload the same photo twice.\n- Save photo metadata in the database.\n- Associate every photo with its studioId, galleryId and client.\n- Keep galleries private and isolate data between studios.\n- Use secure upload URLs and authenticated backend APIs.\n- Enforce the Studio's storage quota before accepting uploads.\n\nCloud storage must remain an invisible backend service. The Studio Owner should only see the Client Gallery upload experience.\n\n## 5. Client Sharing and Photo Selection\n\nPreserve the existing client photo proofing functionality.\n\n- Generate a unique, secure gallery sharing link.\n- Studio Owner can copy and share the link with the customer.\n- Customer can view gallery photos without creating a Studio Owner account.\n- Customer can mark favourite photos using the existing selection interface.\n- Customer can submit their selected photos.\n- Save selected photo IDs and submission timestamps.\n- Notify the Studio Owner when the customer submits selections.\n- Allow Studio Owner to view and download selected original photos.\n\n## 6. Simplify the Gallery UI\n\nKeep the existing PHOENIXORA dark premium design with black/navy background and orange accent.\n\nThe gallery page should have:\n\n- Gallery name and client details.\n- Total Photos.\n- Total Views.\n- Total Favorites.\n- Upload Photos button.\n- Photo grid.\n- Favorites Collection.\n- Comments & Submissions.\n\nKeep the layout clean and responsive.\n\nRemove unnecessary upload panels, duplicate actions and separate Cloud Photos navigation.\n\n## 7. Important Development Rules\n\n- Do not rebuild PHOENIXORA from scratch.\n- Do not delete existing gallery data or uploaded photos.\n- Do not break client sharing links or existing favorites.\n- Do not remove the backend cloud storage integration.\n- Do not replace real uploads with mock functionality.\n- Preserve authentication, tenant isolation and existing permissions.\n- Reuse existing APIs and database models wherever possible.\n- Test the complete upload, storage, sharing and favorite-selection workflow.\n\n## Expected Final Workflow\n\nCreate Client Gallery → Upload Photos → Automatically Store in Cloud → Share Gallery Link → Client Views Photos → Client Selects Favorites → Studio Owner Receives Selections.\n\nThe entire photo management workflow must happen inside Client Galleries. There must be no separate Cloud Photos section or duplicate upload workflow.\n\nFirst inspect the existing implementation, then make the necessary changes and report which files were modified and which workflows were tested.",
+        "ts": 1796652572539
+      }
+    ]
+  },
+  "selectedId": "god"
+}

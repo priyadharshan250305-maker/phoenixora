@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-07T14:41:11.875Z",
+  "agents": [
+    {
+      "id": "god",
+      "name": "Tamil",
+      "character": "michael",
+      "accent": "lemon",
+      "description": "god — runs the floor, triages requests, escalates only critical calls to you",
+      "project": "hive",
+      "tmuxTarget": "",
+      "cwd": "C:\\Users\\priya\\OneDrive\\Desktop\\phoeniora",
+      "status": "working",
+      "action": "edited 2 files (tasks.json,...) (ctrl+o to expand)",
+      "progress": 1,
+      "currentStation": "desk",
+      "ptyId": "pty-god",
+      "command": "agy --model \"Gemini 3.8 Flash (Medium)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (Medium)",
+      "isGod": true
+    },
+    {
+      "id": "yuvaraj-mxahi62d",
+      "name": "Yuvaraj",
+      "character": "jim",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "idle",
+      "action": "awaiting",
+      "progress": 1,
+      "currentStation": "desk",
+      "ptyId": "pty-yuvaraj-mxahi62d",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)",
+      "archived": false
+    },
+    {
+      "id": "lakshmanan-mxahjy3b",
+      "name": "Lakshmanan",
+      "character": "dwight",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "working",
+      "action": "update admin telemetry, seeding, and configs",
+      "progress": 1,
+      "currentStation": "desk",
+      "ptyId": "pty-lakshmanan-mxahjy3b",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)",
+      "archived": false
+    }
+  ],
+  "archived": [],
+  "restorable": [],
+  "queues": {
+    "god": [
+      {
+        "id": "q-1796654339222-26",
+        "text": "You have new hive inbox message(s) — at least: 2026-12-07T14-38-58-088Z-55d153. Read your inbox, act on what is pending there, and move handled ones to inbox/.done/. Your inbox directory is authoritative: work everything still pending in it, and if a named id is already in inbox/.done/ you handled it on an earlier turn and can ignore that one. Act autonomously; only message god if you genuinely need a decision.",
+        "ts": 1796654339222,
+        "precondition": "inbox-nonempty"
+      },
+      {
+        "id": "q-1796654471370-27",
+        "text": "# PHOENIXORA – Super Admin Credentials Recovery\n\nI can open the PHOENIXORA Super Admin login page, but login displays:\n\n\"Invalid Super Admin credentials.\"\n\nI am the legitimate PHOENIXORA platform owner. I do not know the configured Super Admin email and password.\n\nPlease inspect the existing project and implement a secure credential recovery process.\n\n## 1. Inspect Existing Admin Configuration\n- Inspect backend authentication and Super Admin login logic.\n- Check environment variable names used for Super Admin email and password or password hash.\n- Inspect database seed scripts and existing Super Admin account records.\n- Check whether an initial Super Admin account was created.\n- Check deployment environment configuration.\n- Identify why the current login credentials are rejected.\n\n## 2. Recover Existing Admin Account\n- Do not guess or invent credentials.\n- Do not display stored password hashes as passwords.\n- Do not bypass authentication or MFA.\n- If an authorized Super Admin account already exists, provide a secure password reset procedure.\n- If no Super Admin account exists, implement a one-time secure owner bootstrap process.\n\n## 3. Secure Owner Bootstrap\nIf account creation is necessary:\n- Require explicit owner identity verification.\n- Use a one-time setup token stored securely on the backend.\n- Create the initial Super Admin account with a securely hashed password.\n- Require MFA enrollment.\n- Disable the bootstrap process immediately after successful setup.\n- Never allow public Super Admin registration.\n\n## 4. Login Verification\nAfter recovery:\n- Verify the correct Super Admin email.\n- Verify password authentication.\n- Verify MFA.\n- Verify backend role-based authorization.\n- Verify successful access to the Super Admin dashboard.\n\n## 5. Final Report\nTell me:\n1. Why the login was failing.\n2. Whether a Super Admin account already existed.\n3. The configured admin email, if it can safely be disclosed to the authorized owner.\n4. The secure password reset or initial setup steps.\n5. Whether MFA is configured.\n6. The exact steps to access the dashboard.\n\nDo not expose secrets, bypass security, or claim success without testing.",
+        "ts": 1796654471370
+      }
+    ]
+  },
+  "selectedId": "god"
+}

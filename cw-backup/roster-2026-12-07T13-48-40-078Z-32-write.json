@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-07T13:48:35.254Z",
+  "agents": [
+    {
+      "id": "god",
+      "name": "Tamil",
+      "character": "michael",
+      "accent": "lemon",
+      "description": "god — runs the floor, triages requests, escalates only critical calls to you",
+      "project": "hive",
+      "tmuxTarget": "",
+      "cwd": "C:\\Users\\priya\\OneDrive\\Desktop\\phoeniora",
+      "status": "idle",
+      "action": "idle",
+      "progress": 0,
+      "currentStation": "desk",
+      "ptyId": "pty-god",
+      "command": "agy --model \"Gemini 3.8 Flash (Medium)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (Medium)",
+      "isGod": true
+    },
+    {
+      "id": "yuvaraj-mxahi62d",
+      "name": "Yuvaraj",
+      "character": "jim",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "idle",
+      "action": "awaiting",
+      "progress": 0,
+      "currentStation": "desk",
+      "ptyId": "pty-yuvaraj-mxahi62d",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)",
+      "archived": false
+    },
+    {
+      "id": "lakshmanan-mxahjy3b",
+      "name": "Lakshmanan",
+      "character": "dwight",
+      "accent": "sky",
+      "description": "a fresh harness",
+      "project": "C:\\bug",
+      "tmuxTarget": "",
+      "cwd": "C:\\bug",
+      "status": "idle",
+      "action": "awaiting",
+      "progress": 0,
+      "currentStation": "desk",
+      "ptyId": "pty-lakshmanan-mxahjy3b",
+      "command": "agy --model \"Gemini 3.8 Flash (High)\" --dangerously-skip-permissions --mode auto",
+      "provider": "antigravity",
+      "model": "Gemini 3.8 Flash (High)",
+      "archived": false
+    }
+  ],
+  "archived": [],
+  "restorable": [],
+  "queues": {
+    "god": [
+      {
+        "id": "q-1796651314750-9",
+        "text": "Inspect my existing PHOENIXORA project and locate the Super Admin Dashboard that was previously created or configured.\n\nI am the PHOENIXORA platform owner.\n\nPlease:\n1. Check whether a Super Admin Dashboard page already exists.\n2. Identify its exact frontend route and URL.\n3. Check whether a separate Super Admin application or domain has been configured.\n4. Verify whether Super Admin authentication and role-based access are implemented.\n5. Explain how I can log in as the platform owner.\n6. If the dashboard exists, tell me the exact steps to open it.\n7. If it does not exist, explain what is missing and implement it in the existing project without rebuilding the application.\n8. Do not expose any secret credentials or bypass authentication.\n9. Do not invent a URL. Report only routes and URLs verified from the actual project configuration.\n\nReturn the exact Super Admin access URL and login instructions.",
+        "ts": 1796651314750
+      }
+    ]
+  },
+  "selectedId": "god"
+}
