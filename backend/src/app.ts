@@ -36,7 +36,7 @@ export function createApp(): express.Application {
     })
   );
 
-const VERCEL_PROJECT_ORIGIN_RE = /^https:\/\/phoenixora-gsyq(?:-[a-z0-9-]+)?\.vercel\.app$/i;
+const VERCEL_PROJECT_ORIGIN_RE = /^https:\/\/phoenixora-gsy[gq](?:-[a-z0-9-]+)?\.vercel\.app$/i;
 
 function isAllowedCorsOrigin(origin: string): boolean {
   return (
