@@ -21,7 +21,7 @@ export const CANONICAL_PLANS: PlanDefinition[] = [
   {
     id: 'starter',
     name: 'Starter',
-    monthlyPriceInr: 149,
+    monthlyPriceInr: 1,
     annualPriceInr: 1490,
     storageLimitBytes: 26843545600, // 25 GB
     storageLabel: '25 GB',

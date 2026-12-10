@@ -293,7 +293,7 @@ export function isVerifiedRealPayment(p: Record<string, unknown>): boolean {
 
 const PLAN_PRICING: Record<PlanId, { monthly: number; annual: number }> = {
   free: { monthly: 0, annual: 0 },
-  starter: { monthly: 149, annual: 1490 },
+  starter: { monthly: 1, annual: 1490 },
   professional: { monthly: 399, annual: 3990 },
   business: { monthly: 799, annual: 7990 },
 };

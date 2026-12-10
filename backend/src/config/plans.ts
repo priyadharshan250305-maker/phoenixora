@@ -52,7 +52,7 @@ export const CANONICAL_PLANS: Record<PlanId, PlanDefinition> = {
     id: 'starter',
     name: 'Starter',
     tagline: 'For solo photographers delivering polished client galleries',
-    monthlyPriceInr: 149,
+    monthlyPriceInr: 1,
     annualPriceInr: 1490,
     storageQuotaBytes: 26843545600, // 25 GB
     maxGalleries: 10,
