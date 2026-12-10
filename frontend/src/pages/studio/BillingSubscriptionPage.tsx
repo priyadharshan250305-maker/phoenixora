@@ -43,6 +43,7 @@ export const BillingSubscriptionPage: React.FC = () => {
     amountInr?: number;
   }>({ open: false });
   const [verifying, setVerifying] = useState(false);
+  const [startingPlanId, setStartingPlanId] = useState<PlanId | null>(null);
 
   const loadBilling = useCallback(async () => {
     setLoading(true);
@@ -105,10 +106,11 @@ export const BillingSubscriptionPage: React.FC = () => {
   };
 
   const startUpgrade = async (plan: PlanDefinition) => {
+    setStartingPlanId(plan.id);
     try {
       const init = await withBillingFallback(
-        () => api.subscriptions.create({ planId: plan.id, billingCycle: cycle }),
-        () => api.billing.subscribe({ planId: plan.id, billingCycle: cycle })
+        () => api.billing.subscribe({ planId: plan.id, billingCycle: cycle }),
+        () => api.subscriptions.create({ planId: plan.id, billingCycle: cycle })
       );
 
       if (!init.requiresPayment) {
@@ -181,6 +183,8 @@ export const BillingSubscriptionPage: React.FC = () => {
         description: err instanceof Error ? err.message : 'Error',
         variant: 'error',
       });
+    } finally {
+      setStartingPlanId(null);
     }
   };
 
@@ -411,18 +415,20 @@ export const BillingSubscriptionPage: React.FC = () => {
 
               <button
                 type="button"
-                disabled={isCurrent || loading}
+                disabled={isCurrent || loading || startingPlanId !== null}
                 onClick={() => void startUpgrade(plan)}
                 className={cn(
                   'mt-6 w-full justify-center text-xs',
                   isCurrent ? 'btn-secondary opacity-60' : 'btn-primary'
                 )}
               >
-                {isCurrent
-                  ? 'Active Plan'
-                  : isTrialOnThisPlan
-                    ? `Subscribe to ${plan.name}`
-                    : `Upgrade to ${plan.name}`}
+                {startingPlanId === plan.id
+                  ? 'Opening Razorpay…'
+                  : isCurrent
+                    ? 'Active Plan'
+                    : isTrialOnThisPlan
+                      ? `Subscribe to ${plan.name}`
+                      : `Upgrade to ${plan.name}`}
               </button>
             </div>
           );
