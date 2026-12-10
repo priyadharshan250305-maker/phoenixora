@@ -49,7 +49,7 @@ import {
 } from '@/types';
 import { requireSupabase, supabase } from '@/lib/supabase';
 
-const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) || '/api';
+const API_BASE = ((import.meta.env.VITE_API_URL as string | undefined) || '/api').trim().replace(/\/+$/, '');
 const TOKEN_KEY = 'phoenixora_access_token';
 
 export class ApiError extends Error {
