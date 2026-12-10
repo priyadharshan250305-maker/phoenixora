@@ -22,6 +22,50 @@ import { syncStudioSubscriptionToSupabase } from './supabaseBillingSync';
 
 let razorpayInstance: Razorpay | null = null;
 
+function getRazorpayKeyMode(): 'live' | 'test' {
+  return env.RAZORPAY_KEY_ID.startsWith('rzp_live_') ? 'live' : 'test';
+}
+
+function getRazorpayErrorDetails(err: unknown): { statusCode: number; code?: string; description?: string } {
+  if (err && typeof err === 'object') {
+    const obj = err as {
+      statusCode?: unknown;
+      error?: { code?: unknown; description?: unknown };
+      message?: unknown;
+    };
+    const statusCode = typeof obj.statusCode === 'number' ? obj.statusCode : 502;
+    const code = typeof obj.error?.code === 'string' ? obj.error.code : undefined;
+    const description =
+      typeof obj.error?.description === 'string'
+        ? obj.error.description
+        : typeof obj.message === 'string'
+          ? obj.message
+          : undefined;
+    return { statusCode, code, description };
+  }
+  return { statusCode: 502 };
+}
+
+function isRazorpayMissingIdError(err: unknown): boolean {
+  const { statusCode, code, description } = getRazorpayErrorDetails(err);
+  return (
+    statusCode === 400 &&
+    code === 'BAD_REQUEST_ERROR' &&
+    typeof description === 'string' &&
+    /invalid|could not be found|does not exist/i.test(description)
+  );
+}
+
+function toRazorpayAppError(err: unknown): AppError {
+  if (err instanceof AppError) return err;
+  const { statusCode, description } = getRazorpayErrorDetails(err);
+  return new AppError(
+    description || 'Razorpay checkout request failed.',
+    statusCode >= 400 && statusCode < 500 ? statusCode : 502,
+    'RAZORPAY_ERROR'
+  );
+}
+
 export function getRazorpayClient(): Razorpay | null {
   if (!isRazorpayConfigured) return null;
   if (!razorpayInstance) {
@@ -204,19 +248,29 @@ export async function resolveEffectiveSubscriptionState(studioId: mongoose.Types
 /**
  * Resolves or creates a Razorpay Plan for (planId, billingCycle) and caches it in SystemConfig.
  */
-export async function getOrCreateRazorpayPlan(planId: PlanId, billingCycle: BillingCycle): Promise<string> {
+export async function getOrCreateRazorpayPlan(
+  planId: PlanId,
+  billingCycle: BillingCycle,
+  forceRecreate = false
+): Promise<string> {
   if (planId === 'free') {
     throw new AppError('Free plan does not have a Razorpay Plan.', 400, 'FREE_PLAN_NO_CHECKOUT');
   }
 
   const key = `${planId}_${billingCycle}` as keyof typeof env.RAZORPAY_PLAN_IDS;
   const envOverride = env.RAZORPAY_PLAN_IDS[key];
-  if (envOverride) return envOverride;
+  if (envOverride && !forceRecreate) return envOverride;
 
-  const configDoc = await SystemConfig.findOne({ key: 'razorpay_plan_ids' }).lean();
-  const cachedMap = (configDoc?.value as Record<string, string> | undefined) || {};
-  if (cachedMap[key]) {
-    return cachedMap[key];
+  const plan = CANONICAL_PLANS[planId];
+  const amountInr = getPlanAmountInr(planId, billingCycle);
+  const cacheKey = `${getRazorpayKeyMode()}_${key}_${amountInr}`;
+
+  if (!forceRecreate) {
+    const configDoc = await SystemConfig.findOne({ key: 'razorpay_plan_ids' }).lean();
+    const cachedMap = (configDoc?.value as Record<string, string> | undefined) || {};
+    if (cachedMap[cacheKey]) {
+      return cachedMap[cacheKey];
+    }
   }
 
   const client = getRazorpayClient();
@@ -224,8 +278,6 @@ export async function getOrCreateRazorpayPlan(planId: PlanId, billingCycle: Bill
     throw new AppError('Razorpay credentials are not configured.', 503, 'RAZORPAY_NOT_CONFIGURED');
   }
 
-  const plan = CANONICAL_PLANS[planId];
-  const amountInr = getPlanAmountInr(planId, billingCycle);
   let rzpPlanId: string;
 
   if (client) {
@@ -241,6 +293,7 @@ export async function getOrCreateRazorpayPlan(planId: PlanId, billingCycle: Bill
       notes: {
         planId,
         billingCycle,
+        mode: getRazorpayKeyMode(),
       },
     });
     rzpPlanId = created.id;
@@ -251,7 +304,7 @@ export async function getOrCreateRazorpayPlan(planId: PlanId, billingCycle: Bill
   await SystemConfig.findOneAndUpdate(
     { key: 'razorpay_plan_ids' },
     {
-      $set: { [`value.${key}`]: rzpPlanId },
+      $set: { [`value.${cacheKey}`]: rzpPlanId },
       $setOnInsert: { description: 'Cached Razorpay Plan IDs per PHOENIXORA tier and billing cycle' },
     },
     { upsert: true }
@@ -265,11 +318,12 @@ export async function getOrCreateRazorpayPlan(planId: PlanId, billingCycle: Bill
  */
 export async function getOrCreateRazorpayCustomer(
   studio: IStudio,
-  user?: Pick<IUser, 'name' | 'email'> | null
+  user?: Pick<IUser, 'name' | 'email'> | null,
+  forceRecreate = false
 ): Promise<string> {
   const subscription = await ensureStudioSubscriptionRecord(studio._id);
   const existingCustomerId = subscription.razorpayCustomerId || studio.razorpayCustomerId;
-  if (existingCustomerId) {
+  if (existingCustomerId && !forceRecreate) {
     if (!subscription.razorpayCustomerId) {
       subscription.razorpayCustomerId = existingCustomerId;
       await subscription.save();
@@ -428,7 +482,7 @@ export async function createSubscriptionCheckout(params: {
   ]);
   if (!studio) throw new AppError('Studio not found.', 404, 'STUDIO_NOT_FOUND');
 
-  const [razorpayPlanId, razorpayCustomerId] = await Promise.all([
+  let [razorpayPlanId, razorpayCustomerId] = await Promise.all([
     getOrCreateRazorpayPlan(params.planId, params.billingCycle),
     getOrCreateRazorpayCustomer(studio, user),
   ]);
@@ -437,21 +491,38 @@ export async function createSubscriptionCheckout(params: {
   let mode: 'razorpay_live_test' | 'test_simulation' = 'test_simulation';
 
   if (client) {
-    const payload: Record<string, unknown> = {
-      plan_id: razorpayPlanId,
-      total_count: params.billingCycle === 'annual' ? 10 : 120,
-      customer_notify: 1,
-      customer_id: razorpayCustomerId,
-      notes: {
-        studioId: params.studioId,
-        planId: params.planId,
-        billingCycle: params.billingCycle,
-      },
-    };
-    const rzpSub = await client.subscriptions.create(
-      payload as unknown as Parameters<typeof client.subscriptions.create>[0]
-    );
-    subscriptionId = rzpSub.id;
+    const buildPayload = (planIdValue: string, customerIdValue: string) =>
+      ({
+        plan_id: planIdValue,
+        total_count: params.billingCycle === 'annual' ? 10 : 120,
+        customer_notify: 1,
+        customer_id: customerIdValue,
+        notes: {
+          studioId: params.studioId,
+          planId: params.planId,
+          billingCycle: params.billingCycle,
+        },
+      }) as unknown as Parameters<typeof client.subscriptions.create>[0];
+
+    try {
+      const rzpSub = await client.subscriptions.create(buildPayload(razorpayPlanId, razorpayCustomerId));
+      subscriptionId = rzpSub.id;
+    } catch (err) {
+      if (!isRazorpayMissingIdError(err)) {
+        throw toRazorpayAppError(err);
+      }
+      // Recover automatically when switching between Razorpay test and live modes leaves stale IDs
+      [razorpayPlanId, razorpayCustomerId] = await Promise.all([
+        getOrCreateRazorpayPlan(params.planId, params.billingCycle, true),
+        getOrCreateRazorpayCustomer(studio, user, true),
+      ]);
+      try {
+        const rzpSub = await client.subscriptions.create(buildPayload(razorpayPlanId, razorpayCustomerId));
+        subscriptionId = rzpSub.id;
+      } catch (retryErr) {
+        throw toRazorpayAppError(retryErr);
+      }
+    }
     mode = 'razorpay_live_test';
   } else {
     subscriptionId = `sub_test_${crypto.randomBytes(8).toString('hex')}`;
