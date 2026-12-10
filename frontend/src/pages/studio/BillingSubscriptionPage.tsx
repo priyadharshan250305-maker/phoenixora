@@ -139,8 +139,8 @@ export const BillingSubscriptionPage: React.FC = () => {
             try {
               await verifyPayment({
                 razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_subscription_id: response.razorpay_subscription_id || init.subscriptionId,
-                razorpay_order_id: response.razorpay_order_id || init.orderId,
+                razorpay_subscription_id: response.razorpay_subscription_id || init.subscriptionId || undefined,
+                razorpay_order_id: response.razorpay_order_id || init.orderId || undefined,
                 razorpay_signature: response.razorpay_signature,
                 planId: plan.id,
                 billingCycle: cycle,

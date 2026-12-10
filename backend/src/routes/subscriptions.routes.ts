@@ -175,8 +175,8 @@ router.post(
     const body = z
       .object({
         razorpay_payment_id: z.string().min(1),
-        razorpay_order_id: z.string().optional(),
-        razorpay_subscription_id: z.string().optional(),
+        razorpay_order_id: z.string().nullish(),
+        razorpay_subscription_id: z.string().nullish(),
         razorpay_signature: z.string().min(1),
         planId: z.enum(['free', 'starter', 'professional', 'business']),
         billingCycle: z.enum(['monthly', 'annual']),
@@ -187,8 +187,8 @@ router.post(
       studioId,
       userId: String(req.user!._id),
       razorpay_payment_id: body.razorpay_payment_id,
-      razorpay_order_id: body.razorpay_order_id,
-      razorpay_subscription_id: body.razorpay_subscription_id,
+      razorpay_order_id: body.razorpay_order_id ?? undefined,
+      razorpay_subscription_id: body.razorpay_subscription_id ?? undefined,
       razorpay_signature: body.razorpay_signature,
       planId: body.planId,
       billingCycle: body.billingCycle,
