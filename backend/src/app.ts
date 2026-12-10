@@ -36,18 +36,21 @@ export function createApp(): express.Application {
     })
   );
 
+const VERCEL_PROJECT_ORIGIN_RE = /^https:\/\/phoenixora-gsyq(?:-[a-z0-9-]+)?\.vercel\.app$/i;
+
+function isAllowedCorsOrigin(origin: string): boolean {
+  return (
+    env.CORS_ORIGINS.includes(origin) ||
+    env.ADMIN_ALLOWED_ORIGINS.includes(origin) ||
+    VERCEL_PROJECT_ORIGIN_RE.test(origin) ||
+    !env.isProd
+  );
+}
+
   app.use(
     cors({
       origin: (origin, callback) => {
-        if (!origin) {
-          callback(null, true);
-          return;
-        }
-        if (
-          env.CORS_ORIGINS.includes(origin) ||
-          env.ADMIN_ALLOWED_ORIGINS.includes(origin) ||
-          !env.isProd
-        ) {
+        if (!origin || isAllowedCorsOrigin(origin)) {
           callback(null, true);
           return;
         }
