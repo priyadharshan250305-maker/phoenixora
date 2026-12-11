@@ -93,7 +93,6 @@ export const AdminUsersSection: React.FC<{
             className="input-field w-auto text-xs"
           >
             <option value="all">All Plans</option>
-            <option value="free">Free</option>
             <option value="starter">Starter</option>
             <option value="professional">Professional</option>
             <option value="business">Business</option>
@@ -116,7 +115,6 @@ export const AdminUsersSection: React.FC<{
           >
             <option value="all">All Sub Statuses</option>
             <option value="active">Active Sub</option>
-            <option value="free">Free Plan</option>
             <option value="expired">Expired</option>
             <option value="canceled">Canceled</option>
           </select>

@@ -130,9 +130,8 @@ export const AdminSubscriptionsSection: React.FC<{
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
         {[
-          { id: 'free' as PlanId, name: 'FREE', price: '₹0/mo', storage: '2 GB' },
           { id: 'starter' as PlanId, name: 'STARTER', price: '₹149/mo', storage: '25 GB' },
           { id: 'professional' as PlanId, name: 'PROFESSIONAL', price: '₹399/mo', storage: '100 GB' },
           { id: 'business' as PlanId, name: 'BUSINESS', price: '₹799/mo', storage: '300 GB' },
@@ -272,7 +271,6 @@ export const AdminSubscriptionsSection: React.FC<{
                 onChange={(e) => setNewPlan(e.target.value as PlanId)}
                 className="input-field"
               >
-                <option value="free">Free (₹0/mo — 2 GB)</option>
                 <option value="starter">Starter (₹149/mo — 25 GB)</option>
                 <option value="professional">Professional (₹399/mo — 100 GB)</option>
                 <option value="business">Business (₹799/mo — 300 GB)</option>

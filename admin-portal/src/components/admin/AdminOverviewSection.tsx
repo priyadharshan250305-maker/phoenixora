@@ -57,7 +57,6 @@ export const AdminOverviewSection: React.FC<{
       color: 'text-[#F8FAFC]',
     },
     { label: 'Active Subscriptions', value: overview?.activeSubscriptions ?? 0, icon: ShieldCheck, color: 'text-[#60A5FA]' },
-    { label: 'Total Free Subscriptions', value: overview?.freeSubscriptions ?? 0, icon: ShieldCheck, color: 'text-[#94A3B8]' },
     { label: 'Total Paid Subscriptions', value: overview?.paidSubscriptions ?? 0, icon: CreditCard, color: 'text-[#FBBF24]' },
     {
       label: 'Failed Payments',

@@ -59,7 +59,6 @@ export const AdminStudiosSection: React.FC<{
           className="input-field w-auto text-xs"
         >
           <option value="all">All Plans</option>
-          <option value="free">Free</option>
           <option value="starter">Starter</option>
           <option value="professional">Professional</option>
           <option value="business">Business</option>
