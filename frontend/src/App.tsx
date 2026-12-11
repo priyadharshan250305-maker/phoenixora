@@ -34,8 +34,6 @@ import { StorageManagementPage } from '@/pages/studio/StorageManagementPage';
 import { FileTransferPage } from '@/pages/studio/FileTransferPage';
 import { FlipbooksPage } from '@/pages/studio/FlipbooksPage';
 import { BillingSubscriptionPage } from '@/pages/studio/BillingSubscriptionPage';
-import { AdminLoginPage } from '@/pages/admin/AdminLoginPage';
-import { SuperAdminPanelPage } from '@/pages/admin/SuperAdminPanelPage';
 
 export const App: React.FC = () => {
   return (
@@ -88,17 +86,6 @@ export const App: React.FC = () => {
               <Route path="flipbooks" element={<FlipbooksPage />} />
               <Route path="billing" element={<BillingSubscriptionPage />} />
             </Route>
-
-            {/* Super Admin Console */}
-            <Route path="/admin/login" element={<AdminLoginPage />} />
-            <Route
-              path="/admin"
-              element={
-                <ProtectedRoute allowedRoles={['super_admin']} redirectTo="/admin/login">
-                  <SuperAdminPanelPage />
-                </ProtectedRoute>
-              }
-            />
 
             {/* Fallback */}
             <Route path="*" element={<Navigate to="/" replace />} />
