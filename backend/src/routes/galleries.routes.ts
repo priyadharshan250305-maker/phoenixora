@@ -9,6 +9,7 @@ import { AppError, asyncHandler } from '../middleware/errorHandler';
 import { getPlanDefinition } from '../config/plans';
 import { resolveEffectiveSubscriptionState } from '../services/razorpay';
 import { getPresignedReadUrl } from '../services/storage';
+import { deleteStudioStoredFile } from '../services/storageFiles';
 import { buildGalleryPhotoFilter, streamPhotosAsZip, syncGalleryStats } from '../services/gallerySync';
 import { recordActivity } from '../services/activity';
 import {
@@ -755,6 +756,25 @@ router.delete(
     const gallery = await Gallery.findOne({ _id: req.params.id, studioId });
     if (!gallery) throw new AppError('Gallery not found.', 404, 'GALLERY_NOT_FOUND');
 
+    const galleryPhotos = await Photo.find(buildGalleryPhotoFilter(gallery._id, { studioId }))
+      .select('_id galleryId galleryIds')
+      .lean();
+
+    for (const p of galleryPhotos) {
+      const remaining = (p.galleryIds || []).filter((gid) => String(gid) !== String(gallery._id));
+      const hasOther =
+        remaining.length > 0 || (p.galleryId && String(p.galleryId) !== String(gallery._id));
+      if (!hasOther) {
+        await deleteStudioStoredFile({
+          studioId,
+          targetId: String(p._id),
+          userId: req.user?.id,
+          actorEmail: req.user?.email,
+          actorRole: req.user?.role,
+        });
+      }
+    }
+
     await Photo.updateMany(
       { studioId, galleryIds: gallery._id },
       { $pull: { galleryIds: gallery._id } }
@@ -767,7 +787,7 @@ router.delete(
     ]);
     await gallery.deleteOne();
 
-    res.json({ success: true, message: 'Gallery deleted (photos preserved in cloud library).' });
+    res.json({ success: true, message: 'Gallery and its exclusive photos deleted from cloud storage.' });
   })
 );
 
@@ -904,18 +924,35 @@ router.delete(
     const photo = await Photo.findOne({ _id: req.params.photoId, studioId });
     if (!photo) throw new AppError('Photo not found.', 404, 'PHOTO_NOT_FOUND');
 
-    photo.galleryIds = (photo.galleryIds || []).filter((gid) => String(gid) !== String(gallery._id));
-    if (photo.galleryId && String(photo.galleryId) === String(gallery._id)) {
-      photo.galleryId = photo.galleryIds[0] || undefined;
-    }
-    await photo.save();
+    const remainingGalleryIds = (photo.galleryIds || []).filter((gid) => String(gid) !== String(gallery._id));
+    const hasOtherGallery =
+      remainingGalleryIds.length > 0 ||
+      Boolean(photo.galleryId && String(photo.galleryId) !== String(gallery._id));
 
-    await Favorite.deleteMany({ galleryId: gallery._id, photoId: photo._id });
-    await syncGalleryStats(gallery._id);
+    if (!hasOtherGallery) {
+      await deleteStudioStoredFile({
+        studioId,
+        targetId: String(photo._id),
+        userId: req.user?.id,
+        actorEmail: req.user?.email,
+        actorRole: req.user?.role,
+      });
+    } else {
+      photo.galleryIds = remainingGalleryIds;
+      if (photo.galleryId && String(photo.galleryId) === String(gallery._id)) {
+        photo.galleryId = remainingGalleryIds[0] || undefined;
+      }
+      await photo.save();
+
+      await Favorite.deleteMany({ galleryId: gallery._id, photoId: photo._id });
+      await syncGalleryStats(gallery._id);
+    }
 
     res.json({
       success: true,
-      message: 'Photo removed from gallery.',
+      message: hasOtherGallery
+        ? 'Photo removed from gallery (kept in other linked galleries).'
+        : 'Photo deleted from gallery and cloud storage.',
     });
   })
 );
