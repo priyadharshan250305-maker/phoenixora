@@ -235,7 +235,9 @@ export const AdminLoginPage: React.FC = () => {
     }
   };
 
-  const showModeTabs = step === 'credentials' || step === 'bootstrap' || step === 'recover';
+  const showModeTabs =
+    (status.bootstrapAvailable || status.recoveryEnabled) &&
+    (step === 'credentials' || step === 'bootstrap' || step === 'recover');
 
   return (
     <div className="min-h-screen bg-[#080B14] bg-phoenix-glow flex flex-col justify-center py-12 px-4 sm:px-6">
