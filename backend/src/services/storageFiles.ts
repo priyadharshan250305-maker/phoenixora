@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import mongoose from 'mongoose';
-import { isR2Configured } from '../config/env';
+import { isCloudStorageConfigured } from '../config/env';
 import { AppError } from '../middleware/errorHandler';
 import { Comment, Favorite, FileModel, Gallery, IFile, IPhoto, Photo } from '../models';
 import { recordActivity } from './activity';
@@ -75,7 +75,7 @@ export async function initiateStudioUpload(params: {
   try {
     const uniqueId = crypto.randomBytes(6).toString('hex');
     const safeName = params.filename.replace(/[^a-zA-Z0-9._-]/g, '_');
-    const provider: 'r2' | 'local' = isR2Configured ? 'r2' : 'local';
+    const provider: 'r2' | 'local' = isCloudStorageConfigured ? 'r2' : 'local';
     const storageKey = `studios/${params.studioId}/photos/${uniqueId}-${safeName}`;
     const thumbnailKey = `studios/${params.studioId}/thumbs/${uniqueId}-${safeName}.jpg`;
 

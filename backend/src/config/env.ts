@@ -82,6 +82,11 @@ export const env = {
   R2_BUCKET_NAME: (process.env.R2_BUCKET_NAME || 'phoenixora-media').trim(),
   R2_PUBLIC_URL: (process.env.R2_PUBLIC_URL || '').trim(),
 
+  AWS_REGION: (process.env.AWS_REGION || 'ap-south-1').trim(),
+  AWS_ACCESS_KEY_ID: (process.env.AWS_ACCESS_KEY_ID || '').trim(),
+  AWS_SECRET_ACCESS_KEY: (process.env.AWS_SECRET_ACCESS_KEY || '').trim(),
+  AWS_S3_BUCKET: (process.env.AWS_S3_BUCKET || '').trim(),
+
   MAX_FILE_SIZE_BYTES: Number(process.env.MAX_FILE_SIZE_BYTES || 524288000), // 500 MB
   MAX_TRANSFER_FILE_SIZE_BYTES: Number(process.env.MAX_TRANSFER_FILE_SIZE_BYTES || 10737418240), // 10 GB
   LOCAL_STORAGE_DIR: path.resolve(process.cwd(), process.env.LOCAL_STORAGE_DIR || '.local-storage'),
@@ -100,9 +105,15 @@ export const env = {
   },
 };
 
+export const isS3Configured = Boolean(
+  env.AWS_ACCESS_KEY_ID && env.AWS_SECRET_ACCESS_KEY && env.AWS_S3_BUCKET
+);
+
 export const isR2Configured = Boolean(
   env.R2_ACCOUNT_ID && env.R2_ACCESS_KEY_ID && env.R2_SECRET_ACCESS_KEY && env.R2_BUCKET_NAME
 );
+
+export const isCloudStorageConfigured = isS3Configured || isR2Configured;
 
 export const isRazorpayConfigured = Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET);
 export const isSupabaseConfigured = Boolean(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY);

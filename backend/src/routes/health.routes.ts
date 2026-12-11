@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
-import { env, isR2Configured, isRazorpayConfigured } from '../config/env';
+import { env, isR2Configured, isRazorpayConfigured, isS3Configured } from '../config/env';
 import { isUsingMemoryDb } from '../config/db';
 
 const router = Router();
@@ -17,7 +17,7 @@ router.get('/', (_req, res) => {
       mode: isUsingMemoryDb() ? 'mongodb-memory-server' : 'mongodb',
     },
     storage: {
-      provider: isR2Configured ? 'cloudflare-r2' : 'local-disk-fallback',
+      provider: isS3Configured ? 'aws-s3' : isR2Configured ? 'cloudflare-r2' : 'local-disk-fallback',
     },
     payments: {
       provider: isRazorpayConfigured ? 'razorpay-test-keys' : 'razorpay-local-test-mode',

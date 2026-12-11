@@ -6,7 +6,7 @@ import { AuthenticatedRequest, requireAuth, requireRole, resolveStudioId } from 
 import { AppError, asyncHandler } from '../middleware/errorHandler';
 import { storageLimiter } from '../middleware/rateLimiter';
 import { getPlanDefinition } from '../config/plans';
-import { isR2Configured } from '../config/env';
+import { isR2Configured, isS3Configured } from '../config/env';
 import { getPresignedReadUrl } from '../services/storage';
 import { ensureStorageUsage } from '../services/storageUsage';
 import {
@@ -28,7 +28,7 @@ router.get(
       usage.totalQuota > 0
         ? Math.min(100, Number(((usage.usedStorage / usage.totalQuota) * 100).toFixed(2)))
         : 0;
-    const provider = isR2Configured ? 'cloudflare-r2' : 'local-fallback';
+    const provider = isS3Configured ? 'aws-s3' : isR2Configured ? 'cloudflare-r2' : 'local-fallback';
 
     res.json({
       success: true,
@@ -320,7 +320,7 @@ router.get(
     res.json({
       success: true,
       storage: {
-        provider: isR2Configured ? 'cloudflare-r2' : 'local-fallback',
+        provider: isS3Configured ? 'aws-s3' : isR2Configured ? 'cloudflare-r2' : 'local-fallback',
         usedBytes,
         quotaBytes,
         reservedStorage,

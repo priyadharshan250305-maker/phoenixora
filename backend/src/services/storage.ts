@@ -13,7 +13,7 @@ import {
   UploadPartCommand,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { env, isR2Configured } from '../config/env';
+import { env, isCloudStorageConfigured, isR2Configured, isS3Configured } from '../config/env';
 import { PhotoFileType } from '../models';
 import { AppError } from '../middleware/errorHandler';
 import { ensureStorageUsage, verifyActiveSubscriptionForStorage } from './storageUsage';
@@ -39,14 +39,37 @@ const ALLOWED_IMAGE_MIMES = new Set([
 ]);
 
 function hasR2Config(): boolean {
-  return isR2Configured || Boolean(env.R2_ACCOUNT_ID && env.R2_ACCESS_KEY_ID && env.R2_SECRET_ACCESS_KEY && env.R2_BUCKET_NAME);
+  return (
+    isCloudStorageConfigured ||
+    isR2Configured ||
+    Boolean(env.R2_ACCOUNT_ID && env.R2_ACCESS_KEY_ID && env.R2_SECRET_ACCESS_KEY && env.R2_BUCKET_NAME)
+  );
+}
+
+function getBucketName(): string {
+  return isS3Configured ? env.AWS_S3_BUCKET : env.R2_BUCKET_NAME;
 }
 
 let r2Client: S3Client | null = null;
 let r2ClientKey = '';
 
 function getR2Client(): S3Client {
-  const key = `${env.R2_ACCOUNT_ID}:${env.R2_ACCESS_KEY_ID}`;
+  if (isS3Configured) {
+    const key = `s3:${env.AWS_REGION}:${env.AWS_ACCESS_KEY_ID}`;
+    if (!r2Client || r2ClientKey !== key) {
+      r2ClientKey = key;
+      r2Client = new S3Client({
+        region: env.AWS_REGION || 'ap-south-1',
+        credentials: {
+          accessKeyId: env.AWS_ACCESS_KEY_ID,
+          secretAccessKey: env.AWS_SECRET_ACCESS_KEY,
+        },
+      });
+    }
+    return r2Client;
+  }
+
+  const key = `r2:${env.R2_ACCOUNT_ID}:${env.R2_ACCESS_KEY_ID}`;
   if (!r2Client || r2ClientKey !== key) {
     r2ClientKey = key;
     r2Client = new S3Client({
@@ -150,7 +173,7 @@ export async function createSingleUploadTarget(params: {
   if (hasR2Config()) {
     const client = getR2Client();
     const cmd = new PutObjectCommand({
-      Bucket: env.R2_BUCKET_NAME,
+      Bucket: getBucketName(),
       Key: params.storageKey,
       ContentType: params.mimeType,
     });
@@ -188,7 +211,7 @@ export async function createMultipartUploadTarget(params: {
     const client = getR2Client();
     const created = await client.send(
       new CreateMultipartUploadCommand({
-        Bucket: env.R2_BUCKET_NAME,
+        Bucket: getBucketName(),
         Key: params.storageKey,
         ContentType: params.mimeType,
       })
@@ -199,7 +222,7 @@ export async function createMultipartUploadTarget(params: {
       const url = await getSignedUrl(
         client,
         new UploadPartCommand({
-          Bucket: env.R2_BUCKET_NAME,
+          Bucket: getBucketName(),
           Key: params.storageKey,
           UploadId: uploadId,
           PartNumber: p,
@@ -246,7 +269,7 @@ export async function completeStorageUpload(params: {
     if (params.uploadId && params.parts && params.parts.length > 0) {
       await client.send(
         new CompleteMultipartUploadCommand({
-          Bucket: env.R2_BUCKET_NAME,
+          Bucket: getBucketName(),
           Key: params.storageKey,
           UploadId: params.uploadId,
           MultipartUpload: {
@@ -263,7 +286,7 @@ export async function completeStorageUpload(params: {
     try {
       head = await client.send(
         new HeadObjectCommand({
-          Bucket: env.R2_BUCKET_NAME,
+          Bucket: getBucketName(),
           Key: params.storageKey,
         })
       );
@@ -284,7 +307,7 @@ export async function completeStorageUpload(params: {
       try {
         const obj = await client.send(
           new GetObjectCommand({
-            Bucket: env.R2_BUCKET_NAME,
+            Bucket: getBucketName(),
             Key: params.storageKey,
           })
         );
@@ -303,7 +326,7 @@ export async function completeStorageUpload(params: {
 
           await client.send(
             new PutObjectCommand({
-              Bucket: env.R2_BUCKET_NAME,
+              Bucket: getBucketName(),
               Key: params.thumbnailKey,
               Body: thumbBuffer,
               ContentType: 'image/jpeg',
@@ -412,7 +435,7 @@ export async function getPresignedReadUrl(params: {
   if (params.provider === 'r2' && hasR2Config()) {
     const client = getR2Client();
     const cmd = new GetObjectCommand({
-      Bucket: env.R2_BUCKET_NAME,
+      Bucket: getBucketName(),
       Key: params.storageKey,
       ...(params.downloadFilename
         ? { ResponseContentDisposition: `attachment; filename="${params.downloadFilename}"` }
@@ -430,7 +453,7 @@ export async function getPresignedReadUrl(params: {
 export async function getObjectBufferForZip(provider: 'r2' | 'local', storageKey: string): Promise<NodeJS.ReadableStream | null> {
   if (provider === 'r2' && hasR2Config()) {
     const client = getR2Client();
-    const resp = await client.send(new GetObjectCommand({ Bucket: env.R2_BUCKET_NAME, Key: storageKey }));
+    const resp = await client.send(new GetObjectCommand({ Bucket: getBucketName(), Key: storageKey }));
     return (resp.Body as NodeJS.ReadableStream) || null;
   }
 
@@ -443,7 +466,7 @@ export async function deleteStorageObject(provider: 'r2' | 'local', storageKey?:
   if (!storageKey) return;
   if (provider === 'r2' && hasR2Config()) {
     try {
-      await getR2Client().send(new DeleteObjectCommand({ Bucket: env.R2_BUCKET_NAME, Key: storageKey }));
+      await getR2Client().send(new DeleteObjectCommand({ Bucket: getBucketName(), Key: storageKey }));
     } catch (err) {
       console.error('[R2] Delete error:', err);
     }
@@ -483,7 +506,7 @@ export async function createTransferUploadTargets(params: {
     if (hasR2Config()) {
       const client = getR2Client();
       const cmd = new PutObjectCommand({
-        Bucket: env.R2_BUCKET_NAME,
+        Bucket: getBucketName(),
         Key: params.storageKey,
         ContentType: params.mimeType,
       });
@@ -506,7 +529,7 @@ export async function createTransferUploadTargets(params: {
     const client = getR2Client();
     const created = await client.send(
       new CreateMultipartUploadCommand({
-        Bucket: env.R2_BUCKET_NAME,
+        Bucket: getBucketName(),
         Key: params.storageKey,
         ContentType: params.mimeType,
       })
@@ -517,7 +540,7 @@ export async function createTransferUploadTargets(params: {
       const url = await getSignedUrl(
         client,
         new UploadPartCommand({
-          Bucket: env.R2_BUCKET_NAME,
+          Bucket: getBucketName(),
           Key: params.storageKey,
           UploadId: uploadId,
           PartNumber: p,
@@ -554,7 +577,7 @@ export async function completeTransferStorageUpload(params: {
     if (params.uploadId && params.parts && params.parts.length > 0) {
       await client.send(
         new CompleteMultipartUploadCommand({
-          Bucket: env.R2_BUCKET_NAME,
+          Bucket: getBucketName(),
           Key: params.storageKey,
           UploadId: params.uploadId,
           MultipartUpload: {
@@ -564,7 +587,7 @@ export async function completeTransferStorageUpload(params: {
       );
     }
     const head = await client
-      .send(new HeadObjectCommand({ Bucket: env.R2_BUCKET_NAME, Key: params.storageKey }))
+      .send(new HeadObjectCommand({ Bucket: getBucketName(), Key: params.storageKey }))
       .catch(() => null);
     const actualSize = Number(head?.ContentLength || 0);
     if (actualSize <= 0) {
@@ -608,7 +631,7 @@ export async function getTransferDownloadUrl(params: {
     const client = getR2Client();
     const safeName = params.downloadFilename.replace(/"/g, '');
     const cmd = new GetObjectCommand({
-      Bucket: env.R2_BUCKET_NAME,
+      Bucket: getBucketName(),
       Key: params.storageKey,
       ResponseContentDisposition: `attachment; filename="${safeName}"`,
     });
