@@ -32,9 +32,10 @@ interface StatusBadgeProps {
 }
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, label, className }) => {
-  const key = status.toLowerCase();
+  const safeStatus = String(status || 'inactive');
+  const key = safeStatus.toLowerCase();
   const style = VARIANT_STYLES[key] || 'bg-white/10 text-[#94A3B8] border-white/15';
-  const text = label || status.replace(/_/g, ' ');
+  const text = label || safeStatus.replace(/_/g, ' ');
 
   return (
     <span

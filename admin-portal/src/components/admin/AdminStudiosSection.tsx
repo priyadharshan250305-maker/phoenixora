@@ -21,9 +21,9 @@ export const AdminStudiosSection: React.FC<{
     const q = search.trim().toLowerCase();
     const matchQ =
       !q ||
-      s.name.toLowerCase().includes(q) ||
-      s.ownerName.toLowerCase().includes(q) ||
-      s.ownerEmail.toLowerCase().includes(q);
+      (s.name || '').toLowerCase().includes(q) ||
+      (s.ownerName || '').toLowerCase().includes(q) ||
+      (s.ownerEmail || '').toLowerCase().includes(q);
     const matchPlan = planFilter === 'all' || s.planId === planFilter;
     return matchQ && matchPlan;
   });
@@ -101,10 +101,10 @@ export const AdminStudiosSection: React.FC<{
                 <td className="py-3 px-4 text-xs font-mono text-[#F8FAFC]">
                   {formatBytes(s.storageUsedBytes)} / {formatBytes(s.storageQuotaBytes)}
                 </td>
-                <td className="py-3 px-4 text-xs font-mono text-[#F8FAFC]">{s.totalGalleries}</td>
-                <td className="py-3 px-4 text-xs font-mono text-[#F8FAFC]">{s.totalPhotos}</td>
+                <td className="py-3 px-4 text-xs font-mono text-[#F8FAFC]">{s.totalGalleries ?? 0}</td>
+                <td className="py-3 px-4 text-xs font-mono text-[#F8FAFC]">{s.totalPhotos ?? 0}</td>
                 <td className="py-3 px-4">
-                  <StatusBadge status={s.accountStatus} />
+                  <StatusBadge status={s.accountStatus || 'active'} />
                 </td>
                 <td className="py-3 px-4 text-right">
                   <button

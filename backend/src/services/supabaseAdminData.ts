@@ -571,10 +571,13 @@ export async function listSupabaseAdminStudios(filters: { search?: string; planI
         planId: String(s.plan_id || 'free') as PlanId,
         billingCycle: String(s.billing_cycle || 'monthly'),
         subscriptionStatus: String(s.subscription_status || 'active'),
+        accountStatus: owner?.is_suspended ? 'suspended' : String(s.subscription_status || 'active'),
         storageUsedBytes: Number(s.storage_used_bytes || 0),
         storageQuotaBytes: Number(s.storage_quota_bytes || 0),
         galleryCount: galleryCounts.get(sid) || 0,
+        totalGalleries: galleryCounts.get(sid) || 0,
         photoCount: photoCounts.get(sid) || 0,
+        totalPhotos: photoCounts.get(sid) || 0,
         createdAt: String(s.created_at),
       };
     });
@@ -643,14 +646,19 @@ export async function listSupabaseAdminSessions() {
         userId: u.id,
         userName: String(prof?.full_name || u.email || ''),
         email: String(u.email || ''),
+        userEmail: String(u.email || ''),
         role: String(prof?.account_role || 'studio_owner'),
+        studioName: 'PHOENIXORA',
         sessionId: u.id,
         deviceType: 'Web',
         browser: 'Supabase Auth',
         ipAddress: '—',
         createdAt: u.created_at,
+        loginAt: u.last_sign_in_at || u.created_at,
         lastActiveAt: u.last_sign_in_at,
+        lastActivity: u.last_sign_in_at || u.created_at,
         expiresAt: new Date(new Date(u.last_sign_in_at!).getTime() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+        status: 'active' as const,
       };
     });
 }

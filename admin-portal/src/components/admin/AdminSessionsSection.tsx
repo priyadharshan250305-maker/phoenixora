@@ -69,15 +69,15 @@ export const AdminSessionsSection: React.FC<{
               return (
                 <tr key={`${s.userId}-${s.sessionId}`} className="hover:bg-white/[0.02]">
                   <td className="py-3 px-4">
-                    <p className="font-semibold text-[#F8FAFC]">{s.userEmail}</p>
-                    <p className="text-[11px] text-[#94A3B8] capitalize">{s.role.replace('_', ' ')}</p>
+                    <p className="font-semibold text-[#F8FAFC]">{s.userEmail || '—'}</p>
+                    <p className="text-[11px] text-[#94A3B8] capitalize">{(s.role || 'user').replace('_', ' ')}</p>
                   </td>
-                  <td className="py-3 px-4 text-xs text-[#F8FAFC]">{s.studioName}</td>
+                  <td className="py-3 px-4 text-xs text-[#F8FAFC]">{s.studioName || '—'}</td>
                   <td className="py-3 px-4 text-xs text-[#94A3B8]">
-                    {new Date(s.loginAt).toLocaleString('en-IN')}
+                    {s.loginAt ? new Date(s.loginAt).toLocaleString('en-IN') : '—'}
                   </td>
                   <td className="py-3 px-4 text-xs text-[#94A3B8]">
-                    {new Date(s.lastActivity).toLocaleString('en-IN')}
+                    {s.lastActivity ? new Date(s.lastActivity).toLocaleString('en-IN') : '—'}
                   </td>
                   <td className="py-3 px-4 text-xs text-[#F8FAFC]">
                     <span className="inline-flex items-center gap-1.5">
@@ -87,7 +87,7 @@ export const AdminSessionsSection: React.FC<{
                   </td>
                   <td className="py-3 px-4 text-xs text-[#94A3B8]">{s.browser}</td>
                   <td className="py-3 px-4">
-                    <StatusBadge status={s.status} />
+                    <StatusBadge status={s.status || 'active'} />
                     <p className="text-[10px] text-[#94A3B8] mt-0.5">Exp {formatDate(s.expiresAt)}</p>
                   </td>
                   <td className="py-3 px-4 text-right">
