@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, Check, CreditCard, ShieldCheck, XCircle } from 'lucide-react';
 import { ApiError, api } from '@/lib/api';
+import { getStudioCache, setStudioCache, STUDIO_CACHE_KEYS } from '@/lib/studioCache';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { CANONICAL_PLANS, cn, formatDate, formatINR, PLAN_MAP } from '@/lib/constants';
@@ -24,16 +25,24 @@ async function withBillingFallback<T>(primary: () => Promise<T>, fallback: () =>
 export const BillingSubscriptionPage: React.FC = () => {
   const { user } = useAuth();
   const { toast } = useToast();
-  const [plans, setPlans] = useState<PlanDefinition[]>(CANONICAL_PLANS);
-  const [subscription, setSubscription] = useState<Subscription>({
-    planId: 'starter',
-    billingCycle: 'monthly',
-    status: 'trialing',
-  });
-  const [payments, setPayments] = useState<PaymentRecord[]>([]);
-  const [invoices, setInvoices] = useState<PlatformInvoice[]>([]);
-  const [cycle, setCycle] = useState<BillingCycle>('monthly');
-  const [loading, setLoading] = useState(true);
+  const [plans, setPlans] = useState<PlanDefinition[]>(
+    () => getStudioCache<PlanDefinition[]>(STUDIO_CACHE_KEYS.billingPlans) ?? CANONICAL_PLANS
+  );
+  const [subscription, setSubscription] = useState<Subscription | null>(
+    () => getStudioCache<Subscription>(STUDIO_CACHE_KEYS.billingSubscription) ?? null
+  );
+  const [payments, setPayments] = useState<PaymentRecord[]>(
+    () => getStudioCache<PaymentRecord[]>(STUDIO_CACHE_KEYS.billingPayments) ?? []
+  );
+  const [invoices, setInvoices] = useState<PlatformInvoice[]>(
+    () => getStudioCache<PlatformInvoice[]>(STUDIO_CACHE_KEYS.billingInvoices) ?? []
+  );
+  const [cycle, setCycle] = useState<BillingCycle>(
+    () => getStudioCache<Subscription>(STUDIO_CACHE_KEYS.billingSubscription)?.billingCycle ?? 'monthly'
+  );
+  const [loading, setLoading] = useState(
+    () => getStudioCache<Subscription>(STUDIO_CACHE_KEYS.billingSubscription) === undefined
+  );
 
   const [checkoutState, setCheckoutState] = useState<{
     open: boolean;
@@ -46,7 +55,8 @@ export const BillingSubscriptionPage: React.FC = () => {
   const [startingPlanId, setStartingPlanId] = useState<PlanId | null>(null);
 
   const loadBilling = useCallback(async () => {
-    setLoading(true);
+    const hasCached = getStudioCache<Subscription>(STUDIO_CACHE_KEYS.billingSubscription) !== undefined;
+    if (!hasCached) setLoading(true);
     try {
       const [planRes, subResult] = await Promise.all([
         api.billing.plans().catch(() => CANONICAL_PLANS),
@@ -70,16 +80,20 @@ export const BillingSubscriptionPage: React.FC = () => {
         })(),
       ]);
       if (Array.isArray(planRes) && planRes.length > 0) {
+        setStudioCache(STUDIO_CACHE_KEYS.billingPlans, planRes);
         setPlans(planRes);
       }
       if (subResult?.subscription) {
+        setStudioCache(STUDIO_CACHE_KEYS.billingSubscription, subResult.subscription);
         setSubscription(subResult.subscription);
         setCycle(subResult.subscription.billingCycle || 'monthly');
       }
       if (Array.isArray(subResult?.payments)) {
+        setStudioCache(STUDIO_CACHE_KEYS.billingPayments, subResult.payments);
         setPayments(subResult.payments);
       }
       if (Array.isArray(subResult?.invoices)) {
+        setStudioCache(STUDIO_CACHE_KEYS.billingInvoices, subResult.invoices);
         setInvoices(subResult.invoices);
       }
     } finally {
@@ -230,14 +244,30 @@ export const BillingSubscriptionPage: React.FC = () => {
     }
   };
 
-  const currentPlan = PLAN_MAP[subscription.planId as PlanId] || PLAN_MAP.starter;
-  const isTrialing = subscription.status === 'trialing';
-  const isTrialExpired = subscription.status === 'expired';
+  const currentPlan = PLAN_MAP[(subscription?.planId as PlanId) || 'starter'] || PLAN_MAP.starter;
+  const isTrialing = subscription?.status === 'trialing';
+  const isTrialExpired = subscription?.status === 'expired';
   const { daysRemaining: trialDaysRemaining } = useTrialCountdown(
-    subscription.currentPeriodEnd,
+    subscription?.currentPeriodEnd,
     isTrialing
   );
   const visiblePlans = plans.filter((p) => p.id !== 'free');
+
+  if (!subscription) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold">Subscription &amp; Billing</h1>
+          <p className="text-sm text-[#94A3B8] mt-1">
+            Manage your PHOENIXORA plan, Razorpay billing cycle, and invoice history.
+          </p>
+        </div>
+        <div className="glass-panel p-12 text-center text-sm text-[#94A3B8]">
+          Loading subscription &amp; billing…
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

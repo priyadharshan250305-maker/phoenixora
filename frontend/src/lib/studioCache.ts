@@ -12,6 +12,10 @@ export const STUDIO_CACHE_KEYS = {
   invoices: 'studio:invoices',
   activeEvents: 'studio:events:active',
   allEvents: 'studio:events:all',
+  billingPlans: 'studio:billing:plans',
+  billingSubscription: 'studio:billing:subscription',
+  billingPayments: 'studio:billing:payments',
+  billingInvoices: 'studio:billing:invoices',
 } as const;
 
 export function getStudioCache<T>(key: string): T | undefined {
