@@ -11,6 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { getStudioCache, setStudioCache, STUDIO_CACHE_KEYS } from '@/lib/studioCache';
 import { useToast } from '@/context/ToastContext';
 import { cn, formatINR } from '@/lib/constants';
 import { StudioEvent, StudioEventStatus } from '@/types';
@@ -20,8 +21,12 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 export const EventsManagementPage: React.FC = () => {
   const { toast } = useToast();
 
-  const [events, setEvents] = useState<StudioEvent[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [events, setEvents] = useState<StudioEvent[]>(
+    () => getStudioCache<StudioEvent[]>(STUDIO_CACHE_KEYS.allEvents) ?? []
+  );
+  const [loading, setLoading] = useState(
+    () => getStudioCache<StudioEvent[]>(STUDIO_CACHE_KEYS.allEvents) === undefined
+  );
   const [error, setError] = useState('');
 
   const [search, setSearch] = useState('');
@@ -41,16 +46,27 @@ export const EventsManagementPage: React.FC = () => {
   const [deleting, setDeleting] = useState(false);
 
   const loadEvents = useCallback(async () => {
-    setLoading(true);
+    const isDefaultFilter = !search.trim() && statusFilter === 'all';
+    const hasCached = isDefaultFilter && getStudioCache<StudioEvent[]>(STUDIO_CACHE_KEYS.allEvents) !== undefined;
+    if (!hasCached) setLoading(true);
     setError('');
     try {
       const list = await api.events.list({
         search: search.trim() || undefined,
         status: statusFilter,
       });
+      if (isDefaultFilter) {
+        setStudioCache(STUDIO_CACHE_KEYS.allEvents, list);
+        setStudioCache(
+          STUDIO_CACHE_KEYS.activeEvents,
+          list.filter((e) => e.status === 'active')
+        );
+      }
       setEvents(list);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load studio events');
+      if (!hasCached) {
+        setError(err instanceof Error ? err.message : 'Unable to load studio events');
+      }
     } finally {
       setLoading(false);
     }

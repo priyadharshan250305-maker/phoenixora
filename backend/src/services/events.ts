@@ -53,7 +53,12 @@ export const DEFAULT_STUDIO_EVENTS: Array<{
   },
 ];
 
+const initializedStudios = new Set<string>();
+
 export async function ensureStudioDefaultEvents(studioId: string | mongoose.Types.ObjectId): Promise<void> {
+  const key = String(studioId);
+  if (initializedStudios.has(key)) return;
+
   const studio = await Studio.findOneAndUpdate(
     { _id: studioId, eventsInitialized: { $ne: true } },
     { $set: { eventsInitialized: true } },
@@ -61,6 +66,7 @@ export async function ensureStudioDefaultEvents(studioId: string | mongoose.Type
   );
 
   if (!studio) {
+    initializedStudios.add(key);
     return;
   }
 
@@ -76,10 +82,13 @@ export async function ensureStudioDefaultEvents(studioId: string | mongoose.Type
       })),
       { ordered: false }
     );
+    initializedStudios.add(key);
   } catch (err) {
     // Ignore duplicate key errors (11000) if seeded concurrently
     const code = (err as { code?: number })?.code;
-    if (code !== 11000) {
+    if (code === 11000) {
+      initializedStudios.add(key);
+    } else {
       throw err;
     }
   }
