@@ -48,6 +48,7 @@ import {
   UserRole,
 } from '@/types';
 import { requireSupabase, supabase } from '@/lib/supabase';
+import { clearStudioCache } from '@/lib/studioCache';
 
 const API_BASE = ((import.meta.env.VITE_API_URL as string | undefined) || '/api').trim().replace(/\/+$/, '');
 const TOKEN_KEY = 'phoenixora_access_token';
@@ -78,6 +79,7 @@ export function setAccessToken(token: string | null): void {
       localStorage.setItem(TOKEN_KEY, token);
     } else {
       localStorage.removeItem(TOKEN_KEY);
+      clearStudioCache();
     }
   } catch {
     // ignore storage errors

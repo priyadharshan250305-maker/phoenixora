@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { getStudioCache, setStudioCache, STUDIO_CACHE_KEYS } from '@/lib/studioCache';
 import { shareInvoiceViaWhatsApp } from '@/lib/whatsappInvoice';
 import { useToast } from '@/context/ToastContext';
 import { CANONICAL_EVENT_TYPES, cn, formatDate, formatINR } from '@/lib/constants';
@@ -82,11 +83,21 @@ export const InvoicesManagementPage: React.FC = () => {
   const { toast } = useToast();
   const logoInputRef = useRef<HTMLInputElement | null>(null);
 
-  const [invoices, setInvoices] = useState<StudioInvoice[]>([]);
-  const [activeEvents, setActiveEvents] = useState<StudioEvent[]>([]);
-  const [crmClients, setCrmClients] = useState<CrmClient[]>([]);
-  const [crmBookings, setCrmBookings] = useState<CrmBooking[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [invoices, setInvoices] = useState<StudioInvoice[]>(
+    () => getStudioCache<StudioInvoice[]>(STUDIO_CACHE_KEYS.invoices) ?? []
+  );
+  const [activeEvents, setActiveEvents] = useState<StudioEvent[]>(
+    () => getStudioCache<StudioEvent[]>(STUDIO_CACHE_KEYS.activeEvents) ?? []
+  );
+  const [crmClients, setCrmClients] = useState<CrmClient[]>(
+    () => getStudioCache<CrmClient[]>(STUDIO_CACHE_KEYS.clients) ?? []
+  );
+  const [crmBookings, setCrmBookings] = useState<CrmBooking[]>(
+    () => getStudioCache<CrmBooking[]>(STUDIO_CACHE_KEYS.bookings) ?? []
+  );
+  const [loading, setLoading] = useState(
+    () => getStudioCache<StudioInvoice[]>(STUDIO_CACHE_KEYS.invoices) === undefined
+  );
   const [error, setError] = useState('');
 
   // History Filters
@@ -138,26 +149,48 @@ export const InvoicesManagementPage: React.FC = () => {
   const [deleting, setDeleting] = useState(false);
 
   const loadData = useCallback(async () => {
-    setLoading(true);
+    const isDefaultFilter = !search.trim() && statusFilter === 'all' && !dateFrom && !dateTo;
+    const hasCached = isDefaultFilter && getStudioCache<StudioInvoice[]>(STUDIO_CACHE_KEYS.invoices) !== undefined;
+    if (!hasCached) setLoading(true);
     setError('');
+    // Fetch dropdown data in background so invoice list isn't blocked by CRM/events.
+    void api.events
+      .list({ status: 'active' })
+      .then((evList) => {
+        setStudioCache(STUDIO_CACHE_KEYS.activeEvents, evList);
+        setActiveEvents(evList);
+      })
+      .catch(() => {});
+    void api.crm
+      .listClients()
+      .then((clientList) => {
+        setStudioCache(STUDIO_CACHE_KEYS.clients, clientList);
+        setCrmClients(clientList);
+      })
+      .catch(() => {});
+    void api.crm
+      .listBookings()
+      .then((bookingList) => {
+        setStudioCache(STUDIO_CACHE_KEYS.bookings, bookingList);
+        setCrmBookings(bookingList);
+      })
+      .catch(() => {});
+
     try {
-      const [invList, evList, clientList, bookingList] = await Promise.all([
-        api.invoices.list({
-          search: search.trim() || undefined,
-          paymentStatus: statusFilter,
-          from: dateFrom || undefined,
-          to: dateTo || undefined,
-        }),
-        api.events.list({ status: 'active' }).catch(() => []),
-        api.crm.listClients().catch(() => []),
-        api.crm.listBookings().catch(() => []),
-      ]);
+      const invList = await api.invoices.list({
+        search: search.trim() || undefined,
+        paymentStatus: statusFilter,
+        from: dateFrom || undefined,
+        to: dateTo || undefined,
+      });
+      if (isDefaultFilter) {
+        setStudioCache(STUDIO_CACHE_KEYS.invoices, invList);
+      }
       setInvoices(invList);
-      setActiveEvents(evList);
-      setCrmClients(clientList);
-      setCrmBookings(bookingList);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load invoices');
+      if (!hasCached) {
+        setError(err instanceof Error ? err.message : 'Unable to load invoices');
+      }
     } finally {
       setLoading(false);
     }

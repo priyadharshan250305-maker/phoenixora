@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { getStudioCache, setStudioCache, STUDIO_CACHE_KEYS } from '@/lib/studioCache';
 import { shareInvoiceViaWhatsApp } from '@/lib/whatsappInvoice';
 import { useToast } from '@/context/ToastContext';
 import { CANONICAL_EVENT_TYPES, cn, formatDate, formatINR } from '@/lib/constants';
@@ -30,13 +31,25 @@ type CrmTab = 'clients' | 'bookings' | 'invoices' | 'notes';
 export const StudioCrmPage: React.FC<{ initialTab?: CrmTab }> = ({ initialTab = 'clients' }) => {
   const { toast } = useToast();
   const [tab, setTab] = useState<CrmTab>(initialTab);
-  const [clients, setClients] = useState<CrmClient[]>([]);
-  const [bookings, setBookings] = useState<CrmBooking[]>([]);
-  const [invoices, setInvoices] = useState<StudioInvoice[]>([]);
-  const [studioEvents, setStudioEvents] = useState<StudioEvent[]>([]);
+  const [clients, setClients] = useState<CrmClient[]>(
+    () => getStudioCache<CrmClient[]>(STUDIO_CACHE_KEYS.clients) ?? []
+  );
+  const [bookings, setBookings] = useState<CrmBooking[]>(
+    () => getStudioCache<CrmBooking[]>(STUDIO_CACHE_KEYS.bookings) ?? []
+  );
+  const [invoices, setInvoices] = useState<StudioInvoice[]>(
+    () => getStudioCache<StudioInvoice[]>(STUDIO_CACHE_KEYS.invoices) ?? []
+  );
+  const [studioEvents, setStudioEvents] = useState<StudioEvent[]>(
+    () => getStudioCache<StudioEvent[]>(STUDIO_CACHE_KEYS.activeEvents) ?? []
+  );
   const [previewInvoice, setPreviewInvoice] = useState<StudioInvoice | null>(null);
   const [sharingWaId, setSharingWaId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(
+    () =>
+      getStudioCache<CrmClient[]>(STUDIO_CACHE_KEYS.clients) === undefined ||
+      getStudioCache<CrmBooking[]>(STUDIO_CACHE_KEYS.bookings) === undefined
+  );
 
   const [selectedClient, setSelectedClient] = useState<CrmClient | null>(null);
   const [clientModalOpen, setClientModalOpen] = useState(false);
@@ -108,18 +121,33 @@ export const StudioCrmPage: React.FC<{ initialTab?: CrmTab }> = ({ initialTab = 
   }, [studioEvents]);
 
   const loadAll = useCallback(async () => {
-    setLoading(true);
+    const hasCached =
+      getStudioCache<CrmClient[]>(STUDIO_CACHE_KEYS.clients) !== undefined &&
+      getStudioCache<CrmBooking[]>(STUDIO_CACHE_KEYS.bookings) !== undefined;
+    if (!hasCached) setLoading(true);
     try {
       const [c, b, inv, ev] = await Promise.all([
-        api.crm.listClients().catch(() => []),
-        api.crm.listBookings().catch(() => []),
-        api.invoices.list().catch(() => []),
-        api.events.list({ status: 'active' }).catch(() => []),
+        api.crm.listClients().catch(() => null),
+        api.crm.listBookings().catch(() => null),
+        api.invoices.list().catch(() => null),
+        api.events.list({ status: 'active' }).catch(() => null),
       ]);
-      setClients(Array.isArray(c) ? c : []);
-      setBookings(Array.isArray(b) ? b : []);
-      setInvoices(Array.isArray(inv) ? inv : []);
-      setStudioEvents(Array.isArray(ev) ? ev : []);
+      if (Array.isArray(c)) {
+        setStudioCache(STUDIO_CACHE_KEYS.clients, c);
+        setClients(c);
+      }
+      if (Array.isArray(b)) {
+        setStudioCache(STUDIO_CACHE_KEYS.bookings, b);
+        setBookings(b);
+      }
+      if (Array.isArray(inv)) {
+        setStudioCache(STUDIO_CACHE_KEYS.invoices, inv);
+        setInvoices(inv);
+      }
+      if (Array.isArray(ev)) {
+        setStudioCache(STUDIO_CACHE_KEYS.activeEvents, ev);
+        setStudioEvents(ev);
+      }
     } finally {
       setLoading(false);
     }

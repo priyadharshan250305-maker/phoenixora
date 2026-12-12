@@ -17,6 +17,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { getStudioCache, setStudioCache, STUDIO_CACHE_KEYS } from '@/lib/studioCache';
 import { useToast } from '@/context/ToastContext';
 import { formatDate } from '@/lib/constants';
 import {
@@ -32,10 +33,18 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 export const ClientGalleriesPage: React.FC = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
-  const [galleries, setGalleries] = useState<Gallery[]>([]);
-  const [clients, setClients] = useState<CrmClient[]>([]);
-  const [activeEvents, setActiveEvents] = useState<StudioEvent[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [galleries, setGalleries] = useState<Gallery[]>(
+    () => getStudioCache<Gallery[]>(STUDIO_CACHE_KEYS.galleries) ?? []
+  );
+  const [clients, setClients] = useState<CrmClient[]>(
+    () => getStudioCache<CrmClient[]>(STUDIO_CACHE_KEYS.clients) ?? []
+  );
+  const [activeEvents, setActiveEvents] = useState<StudioEvent[]>(
+    () => getStudioCache<StudioEvent[]>(STUDIO_CACHE_KEYS.activeEvents) ?? []
+  );
+  const [loading, setLoading] = useState(
+    () => getStudioCache<Gallery[]>(STUDIO_CACHE_KEYS.galleries) === undefined
+  );
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Gallery | null>(null);
@@ -67,23 +76,36 @@ export const ClientGalleriesPage: React.FC = () => {
   const [selectionLoading, setSelectionLoading] = useState(false);
 
   const loadData = useCallback(async () => {
-    setLoading(true);
+    const hasCached = getStudioCache<Gallery[]>(STUDIO_CACHE_KEYS.galleries) !== undefined;
+    if (!hasCached) setLoading(true);
     // Fetch modal dropdown data in the background so the gallery list renders immediately.
     void api.crm
       .listClients()
-      .then((cList) => setClients(Array.isArray(cList) ? cList : []))
-      .catch(() => setClients([]));
+      .then((cList) => {
+        const normalized = Array.isArray(cList) ? cList : [];
+        setStudioCache(STUDIO_CACHE_KEYS.clients, normalized);
+        setClients(normalized);
+      })
+      .catch(() => {});
     void api.events
       .list({ status: 'active' })
-      .then((evList) => setActiveEvents(Array.isArray(evList) ? evList : []))
-      .catch(() => setActiveEvents([]));
+      .then((evList) => {
+        const normalized = Array.isArray(evList) ? evList : [];
+        setStudioCache(STUDIO_CACHE_KEYS.activeEvents, normalized);
+        setActiveEvents(normalized);
+      })
+      .catch(() => {});
 
     try {
       const gList = await api.galleries.list();
-      setGalleries(Array.isArray(gList) ? gList : []);
+      const normalized = Array.isArray(gList) ? gList : [];
+      setStudioCache(STUDIO_CACHE_KEYS.galleries, normalized);
+      setGalleries(normalized);
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Failed to load galleries', { variant: 'error' });
-      setGalleries([]);
+      if (!hasCached) {
+        toast(err instanceof Error ? err.message : 'Failed to load galleries', { variant: 'error' });
+        setGalleries([]);
+      }
     } finally {
       setLoading(false);
     }
