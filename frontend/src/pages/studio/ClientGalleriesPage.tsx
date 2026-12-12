@@ -68,19 +68,26 @@ export const ClientGalleriesPage: React.FC = () => {
 
   const loadData = useCallback(async () => {
     setLoading(true);
+    // Fetch modal dropdown data in the background so the gallery list renders immediately.
+    void api.crm
+      .listClients()
+      .then((cList) => setClients(Array.isArray(cList) ? cList : []))
+      .catch(() => setClients([]));
+    void api.events
+      .list({ status: 'active' })
+      .then((evList) => setActiveEvents(Array.isArray(evList) ? evList : []))
+      .catch(() => setActiveEvents([]));
+
     try {
-      const [gList, cList, evList] = await Promise.all([
-        api.galleries.list().catch(() => []),
-        api.crm.listClients().catch(() => []),
-        api.events.list({ status: 'active' }).catch(() => []),
-      ]);
+      const gList = await api.galleries.list();
       setGalleries(Array.isArray(gList) ? gList : []);
-      setClients(Array.isArray(cList) ? cList : []);
-      setActiveEvents(Array.isArray(evList) ? evList : []);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Failed to load galleries', { variant: 'error' });
+      setGalleries([]);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [toast]);
 
   useEffect(() => {
     void loadData();

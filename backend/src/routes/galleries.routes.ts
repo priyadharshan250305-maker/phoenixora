@@ -123,21 +123,45 @@ router.get(
   '/',
   asyncHandler(async (req: AuthenticatedRequest, res) => {
     const studioId = resolveStudioId(req);
-    const supabaseStudioId = await getMappedSupabaseStudioId(studioId);
     const filter: Record<string, unknown> = { studioId };
     if (req.query.status) filter.status = req.query.status;
     if (req.query.clientId) filter.clientId = req.query.clientId;
 
-    const galleries = await Gallery.find(filter)
-      .populate('clientId', 'name email phone')
-      .sort({ createdAt: -1 })
-      .lean();
+    const [supabaseStudioId, galleries] = await Promise.all([
+      getMappedSupabaseStudioId(studioId),
+      Gallery.find(filter)
+        .populate('clientId', 'name email phone')
+        .sort({ createdAt: -1 })
+        .lean(),
+    ]);
+
+    const galleryIds = galleries.map((g) => g._id);
+    const explicitCoverIds = galleries
+      .map((g) => g.coverPhotoId)
+      .filter((id): id is mongoose.Types.ObjectId => Boolean(id));
+
+    const [favoriteAgg, explicitCovers] = await Promise.all([
+      galleryIds.length
+        ? Favorite.aggregate<{ _id: mongoose.Types.ObjectId; count: number }>([
+            { $match: { galleryId: { $in: galleryIds } } },
+            { $group: { _id: '$galleryId', count: { $sum: 1 } } },
+          ])
+        : Promise.resolve([]),
+      explicitCoverIds.length
+        ? Photo.find({ _id: { $in: explicitCoverIds } }).lean()
+        : Promise.resolve([]),
+    ]);
+
+    const favoriteCountByGalleryId = new Map(
+      favoriteAgg.map((entry) => [String(entry._id), entry.count])
+    );
+    const explicitCoverById = new Map(explicitCovers.map((photo) => [String(photo._id), photo]));
 
     const enriched = await Promise.all(
       galleries.map(async (g) => {
         let coverUrl: string | null = null;
         const coverPhoto = g.coverPhotoId
-          ? await Photo.findById(g.coverPhotoId).lean()
+          ? explicitCoverById.get(String(g.coverPhotoId)) || null
           : await Photo.findOne(buildGalleryPhotoFilter(g._id, { uploadStatus: 'completed' }))
               .sort({ sortOrder: 1, createdAt: 1 })
               .lean();
@@ -151,7 +175,7 @@ router.get(
           });
         }
 
-        const favoritesCount = await Favorite.countDocuments({ galleryId: g._id });
+        const favoritesCount = favoriteCountByGalleryId.get(String(g._id)) || 0;
         const safe = { ...g, id: String(g._id), coverUrl, favoritesCount };
         delete (safe as { passwordHash?: string }).passwordHash;
         delete (safe as { viewedSessionIds?: string[] }).viewedSessionIds;
@@ -166,10 +190,13 @@ router.get(
             typeof req.query.status === 'string' ? req.query.status : undefined
           )
         : [];
-    const supabaseFavoriteCounts = await getSupabaseFavoriteCounts(
-      supabaseStudioId || '',
-      mappedGalleries.map((gallery) => gallery.id)
-    );
+    const supabaseFavoriteCounts =
+      supabaseStudioId && mappedGalleries.length > 0
+        ? await getSupabaseFavoriteCounts(
+            supabaseStudioId,
+            mappedGalleries.map((gallery) => gallery.id)
+          )
+        : new Map<string, number>();
     const coverIds = mappedGalleries
       .map((gallery) => gallery.cover_photo_id)
       .filter((id): id is string => Boolean(id));
