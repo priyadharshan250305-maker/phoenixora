@@ -2041,6 +2041,22 @@ export const api = {
         method: 'POST',
         body: JSON.stringify({ parts }),
       }),
+    update: (
+      id: string,
+      payload: {
+        title?: string;
+        message?: string | null;
+        recipientEmail?: string | null;
+        expiresInDays?: number;
+        password?: string;
+        clearPassword?: boolean;
+        maxDownloads?: number | null;
+      }
+    ) =>
+      apiRequest<{ transfer: FileTransferRecord }>(`/transfers/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      }),
     remove: (id: string) =>
       apiRequest<{ message?: string }>(`/transfers/${id}`, { method: 'DELETE' }),
   },

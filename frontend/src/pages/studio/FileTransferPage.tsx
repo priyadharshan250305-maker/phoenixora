@@ -1,6 +1,7 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import {
   Copy,
+  Edit3,
   ExternalLink,
   FileArchive,
   Send,
@@ -8,18 +9,31 @@ import {
   UploadCloud,
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { getStudioCache, setStudioCache, STUDIO_CACHE_KEYS } from '@/lib/studioCache';
+import {
+  getTransferUploadSnapshot,
+  startBackgroundFileTransfer,
+  subscribeTransferUpload,
+} from '@/lib/transferManager';
 import { formatBytes, formatDate } from '@/lib/constants';
 import { useToast } from '@/context/ToastContext';
 import { FileTransferRecord } from '@/types';
+import { Modal } from '@/components/ui/Modal';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 
 const MAX_10GB_BYTES = 10 * 1024 * 1024 * 1024;
 
 export const FileTransferPage: React.FC = () => {
   const { toast } = useToast();
-  const [transfers, setTransfers] = useState<FileTransferRecord[]>([]);
-  const [maxBytes, setMaxBytes] = useState<number>(MAX_10GB_BYTES);
-  const [loading, setLoading] = useState(true);
+  const [transfers, setTransfers] = useState<FileTransferRecord[]>(
+    () => getStudioCache<FileTransferRecord[]>(STUDIO_CACHE_KEYS.transfers) ?? []
+  );
+  const [maxBytes, setMaxBytes] = useState<number>(
+    () => getStudioCache<number>(STUDIO_CACHE_KEYS.transferMaxBytes) ?? MAX_10GB_BYTES
+  );
+  const [loading, setLoading] = useState(
+    () => getStudioCache<FileTransferRecord[]>(STUDIO_CACHE_KEYS.transfers) === undefined
+  );
 
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState('');
@@ -27,20 +41,41 @@ export const FileTransferPage: React.FC = () => {
   const [recipientEmail, setRecipientEmail] = useState('');
   const [expiresInDays, setExpiresInDays] = useState(7);
   const [password, setPassword] = useState('');
-  const [uploading, setUploading] = useState(false);
-  const [progressPct, setProgressPct] = useState(0);
+
+  const uploadState = useSyncExternalStore(subscribeTransferUpload, getTransferUploadSnapshot);
+  const uploading = uploadState.uploading;
+  const progressPct = uploadState.progressPct;
+
+  const [editingTransfer, setEditingTransfer] = useState<FileTransferRecord | null>(null);
+  const [editSaving, setEditSaving] = useState(false);
+  const [editForm, setEditForm] = useState({
+    title: '',
+    recipientEmail: '',
+    expiresInDays: 7,
+    password: '',
+    clearPassword: false,
+    message: '',
+  });
 
   const loadTransfers = useCallback(async () => {
-    setLoading(true);
+    const hasCached = getStudioCache<FileTransferRecord[]>(STUDIO_CACHE_KEYS.transfers) !== undefined;
+    if (!hasCached) setLoading(true);
     try {
       const res = await api.transfers.list();
-      setTransfers(res.transfers || []);
-      if (res.maxTransferBytes) setMaxBytes(res.maxTransferBytes);
+      const list = res.transfers || [];
+      setStudioCache(STUDIO_CACHE_KEYS.transfers, list);
+      setTransfers(list);
+      if (res.maxTransferBytes) {
+        setStudioCache(STUDIO_CACHE_KEYS.transferMaxBytes, res.maxTransferBytes);
+        setMaxBytes(res.maxTransferBytes);
+      }
     } catch (err) {
-      toast('Could not load file transfers', {
-        description: err instanceof Error ? err.message : 'Error',
-        variant: 'error',
-      });
+      if (!hasCached) {
+        toast('Could not load file transfers', {
+          description: err instanceof Error ? err.message : 'Error',
+          variant: 'error',
+        });
+      }
     } finally {
       setLoading(false);
     }
@@ -49,6 +84,13 @@ export const FileTransferPage: React.FC = () => {
   useEffect(() => {
     void loadTransfers();
   }, [loadTransfers]);
+
+  useEffect(() => {
+    if (!uploadState.uploading && uploadState.lastCompletedShareUrl) {
+      const cached = getStudioCache<FileTransferRecord[]>(STUDIO_CACHE_KEYS.transfers);
+      if (cached) setTransfers(cached);
+    }
+  }, [uploadState.uploading, uploadState.lastCompletedShareUrl]);
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,78 +103,31 @@ export const FileTransferPage: React.FC = () => {
       return;
     }
 
-    setUploading(true);
-    setProgressPct(0);
-    try {
-      const init = await api.transfers.init({
-        title: title.trim() || file.name,
-        message: message.trim() || undefined,
-        recipientEmail: recipientEmail.trim() || undefined,
-        filename: file.name,
-        mimeType: file.type || 'application/octet-stream',
-        fileSizeBytes: file.size,
-        expiresInDays,
-        password: password.trim() || undefined,
-      });
-
-      const completedParts: Array<{ partNumber: number; etag?: string }> = [];
-
-      if (init.multipart && init.parts && init.parts.length > 0) {
-        const partSize = init.partSizeBytes;
-        for (let i = 0; i < init.parts.length; i++) {
-          const part = init.parts[i];
-          const start = (part.partNumber - 1) * partSize;
-          const end = Math.min(file.size, start + partSize);
-          const chunk = file.slice(start, end);
-
-          const putRes = await fetch(part.uploadUrl, {
-            method: 'PUT',
-            body: chunk,
-            headers: { 'Content-Type': file.type || 'application/octet-stream' },
-          });
-          if (!putRes.ok) {
-            throw new Error(`Chunk ${part.partNumber} upload failed (${putRes.status})`);
-          }
-          const etag = putRes.headers.get('etag') || undefined;
-          completedParts.push({ partNumber: part.partNumber, etag });
-          setProgressPct(Math.round(((i + 1) / init.parts.length) * 100));
-        }
-      } else if (init.uploadUrl) {
-        const putRes = await fetch(init.uploadUrl, {
-          method: 'PUT',
-          body: file,
-          headers: { 'Content-Type': file.type || 'application/octet-stream' },
+    await startBackgroundFileTransfer({
+      file,
+      title,
+      message,
+      recipientEmail,
+      expiresInDays,
+      password,
+      onSuccess: async (shareUrl) => {
+        const fullLink = `${window.location.origin}${shareUrl}`;
+        await navigator.clipboard?.writeText(fullLink).catch(() => {});
+        toast('Transfer ready! Link copied to clipboard.', { variant: 'success' });
+        setFile(null);
+        setTitle('');
+        setMessage('');
+        setRecipientEmail('');
+        setPassword('');
+        await loadTransfers();
+      },
+      onError: (errMsg) => {
+        toast('File transfer failed', {
+          description: errMsg,
+          variant: 'error',
         });
-        if (!putRes.ok) {
-          throw new Error(`Upload failed (${putRes.status})`);
-        }
-        setProgressPct(100);
-      }
-
-      const done = await api.transfers.complete(
-        init.transfer.id,
-        completedParts.length > 0 ? completedParts : undefined
-      );
-
-      const fullLink = `${window.location.origin}${done.transfer.shareUrl}`;
-      await navigator.clipboard?.writeText(fullLink).catch(() => {});
-      toast('Transfer ready! Link copied to clipboard.', { variant: 'success' });
-
-      setFile(null);
-      setTitle('');
-      setMessage('');
-      setRecipientEmail('');
-      setPassword('');
-      setProgressPct(0);
-      await loadTransfers();
-    } catch (err) {
-      toast('File transfer failed', {
-        description: err instanceof Error ? err.message : 'Error',
-        variant: 'error',
-      });
-    } finally {
-      setUploading(false);
-    }
+      },
+    });
   };
 
   const copyShareLink = async (shareUrl: string) => {
@@ -141,11 +136,69 @@ export const FileTransferPage: React.FC = () => {
     toast('Share link copied', { variant: 'success' });
   };
 
+  const openEditTransfer = (t: FileTransferRecord) => {
+    const msLeft = new Date(t.expiresAt).getTime() - Date.now();
+    const daysLeft = Math.max(1, Math.min(30, Math.round(msLeft / (24 * 60 * 60 * 1000)) || 7));
+    setEditingTransfer(t);
+    setEditForm({
+      title: t.title || '',
+      recipientEmail: t.recipientEmail || '',
+      expiresInDays: daysLeft,
+      password: '',
+      clearPassword: false,
+      message: t.message || '',
+    });
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingTransfer) return;
+    if (!editForm.title.trim()) {
+      toast('Title is required', { variant: 'error' });
+      return;
+    }
+    if (!editForm.clearPassword && editForm.password.trim() && editForm.password.trim().length < 4) {
+      toast('Password must be at least 4 characters', { variant: 'error' });
+      return;
+    }
+
+    setEditSaving(true);
+    try {
+      const res = await api.transfers.update(editingTransfer.id, {
+        title: editForm.title.trim(),
+        recipientEmail: editForm.recipientEmail.trim() || null,
+        expiresInDays: editForm.expiresInDays,
+        message: editForm.message.trim() || null,
+        ...(editForm.clearPassword
+          ? { clearPassword: true }
+          : editForm.password.trim()
+            ? { password: editForm.password.trim() }
+            : {}),
+      });
+      const updated = transfers.map((item) =>
+        item.id === editingTransfer.id ? { ...item, ...res.transfer } : item
+      );
+      setStudioCache(STUDIO_CACHE_KEYS.transfers, updated);
+      setTransfers(updated);
+      setEditingTransfer(null);
+      toast('Transfer updated', { variant: 'success' });
+    } catch (err) {
+      toast('Could not update transfer', {
+        description: err instanceof Error ? err.message : 'Error',
+        variant: 'error',
+      });
+    } finally {
+      setEditSaving(false);
+    }
+  };
+
   const handleDelete = async (id: string) => {
     try {
       await api.transfers.remove(id);
+      const next = transfers.filter((item) => item.id !== id);
+      setStudioCache(STUDIO_CACHE_KEYS.transfers, next);
+      setTransfers(next);
       toast('Transfer deleted and storage reclaimed', { variant: 'info' });
-      await loadTransfers();
     } catch (err) {
       toast('Could not delete transfer', {
         description: err instanceof Error ? err.message : 'Error',
@@ -266,7 +319,9 @@ export const FileTransferPage: React.FC = () => {
         {uploading && (
           <div className="space-y-1.5">
             <div className="flex justify-between text-xs text-[#94A3B8]">
-              <span>Uploading to cloud transfer storage…</span>
+              <span>
+                Uploading {uploadState.filename || 'file'} to cloud transfer storage…
+              </span>
               <span className="font-mono text-[#F59E0B]">{progressPct}%</span>
             </div>
             <div className="h-2 rounded-full bg-white/10 overflow-hidden">
@@ -343,6 +398,14 @@ export const FileTransferPage: React.FC = () => {
                   )}
                   <button
                     type="button"
+                    onClick={() => openEditTransfer(t)}
+                    className="btn-secondary py-1.5 px-3 text-xs"
+                    title="Edit transfer"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => void handleDelete(t.id)}
                     className="btn-secondary py-1.5 px-3 text-xs text-rose-300 border-rose-500/30 hover:bg-rose-500/10"
                     title="Delete transfer"
@@ -355,6 +418,118 @@ export const FileTransferPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Edit Transfer Modal */}
+      <Modal
+        open={Boolean(editingTransfer)}
+        onClose={() => !editSaving && setEditingTransfer(null)}
+        title="Edit File Transfer"
+      >
+        <form onSubmit={handleSaveEdit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-[#94A3B8] mb-1.5">Transfer Title</label>
+            <input
+              type="text"
+              required
+              value={editForm.title}
+              onChange={(e) => setEditForm((f) => ({ ...f, title: e.target.value }))}
+              className="input-field"
+              disabled={editSaving}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-[#94A3B8] mb-1.5">
+                Recipient Email (Optional)
+              </label>
+              <input
+                type="email"
+                value={editForm.recipientEmail}
+                onChange={(e) => setEditForm((f) => ({ ...f, recipientEmail: e.target.value }))}
+                placeholder="client@example.com"
+                className="input-field"
+                disabled={editSaving}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#94A3B8] mb-1.5">
+                Extend / Set Expiry (from today)
+              </label>
+              <select
+                value={editForm.expiresInDays}
+                onChange={(e) => setEditForm((f) => ({ ...f, expiresInDays: Number(e.target.value) }))}
+                className="input-field"
+                disabled={editSaving}
+              >
+                <option value={3}>3 Days</option>
+                <option value={7}>7 Days</option>
+                <option value={14}>14 Days</option>
+                <option value={30}>30 Days</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-[#94A3B8] mb-1.5">
+              New Download Password (Leave blank to keep existing)
+            </label>
+            <input
+              type="password"
+              value={editForm.password}
+              onChange={(e) =>
+                setEditForm((f) => ({ ...f, password: e.target.value, clearPassword: false }))
+              }
+              placeholder="Min 4 characters"
+              className="input-field"
+              disabled={editSaving || editForm.clearPassword}
+            />
+            <label className="mt-2 inline-flex items-center gap-2 text-xs text-[#94A3B8] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={editForm.clearPassword}
+                onChange={(e) =>
+                  setEditForm((f) => ({
+                    ...f,
+                    clearPassword: e.target.checked,
+                    password: e.target.checked ? '' : f.password,
+                  }))
+                }
+                disabled={editSaving}
+              />
+              Remove password protection
+            </label>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-[#94A3B8] mb-1.5">
+              Note for Recipient (Optional)
+            </label>
+            <textarea
+              rows={2}
+              value={editForm.message}
+              onChange={(e) => setEditForm((f) => ({ ...f, message: e.target.value }))}
+              className="input-field"
+              disabled={editSaving}
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setEditingTransfer(null)}
+              disabled={editSaving}
+              className="btn-secondary text-xs"
+            >
+              Cancel
+            </button>
+            <button type="submit" disabled={editSaving} className="btn-primary text-xs">
+              {editSaving ? 'Saving…' : 'Save Changes'}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };

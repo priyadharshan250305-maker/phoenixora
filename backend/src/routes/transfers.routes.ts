@@ -289,6 +289,61 @@ router.post(
   })
 );
 
+const updateTransferSchema = z.object({
+  title: z.string().trim().min(1).max(160).optional(),
+  message: z.string().max(1000).optional().nullable(),
+  recipientEmail: z.string().email().optional().or(z.literal('')).nullable(),
+  expiresInDays: z.number().int().min(1).max(30).optional(),
+  password: z.string().min(4).max(64).optional().or(z.literal('')).nullable(),
+  clearPassword: z.boolean().optional(),
+  maxDownloads: z.number().int().min(1).max(1000).optional().nullable(),
+});
+
+// Update transfer metadata / expiry / password
+router.patch(
+  '/:id',
+  asyncHandler(async (req: AuthenticatedRequest, res) => {
+    const studioId = resolveStudioId(req);
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      throw new AppError('Invalid transfer ID.', 400, 'INVALID_TRANSFER_ID');
+    }
+
+    const body = updateTransferSchema.parse(req.body || {});
+    const transfer = await FileTransfer.findOne({ _id: req.params.id, studioId });
+    if (!transfer) throw new AppError('Transfer not found.', 404, 'TRANSFER_NOT_FOUND');
+
+    if (body.title !== undefined) transfer.title = body.title;
+    if (body.message !== undefined) transfer.message = body.message?.trim() || undefined;
+    if (body.recipientEmail !== undefined) {
+      transfer.recipientEmail = body.recipientEmail?.trim() || undefined;
+    }
+    if (body.expiresInDays !== undefined) {
+      transfer.expiresAt = new Date(Date.now() + body.expiresInDays * 24 * 60 * 60 * 1000);
+    }
+    if (body.clearPassword) {
+      transfer.passwordHash = undefined;
+    } else if (body.password && body.password.trim().length >= 4) {
+      transfer.passwordHash = await bcrypt.hash(body.password.trim(), 10);
+    }
+    if (body.maxDownloads !== undefined) {
+      transfer.maxDownloads = body.maxDownloads ?? undefined;
+    }
+
+    await transfer.save();
+
+    res.json({
+      success: true,
+      transfer: {
+        ...transfer.toObject(),
+        id: String(transfer._id),
+        passwordHash: undefined,
+        shareUrl: `/t/${transfer.shareToken}`,
+        isExpired: new Date(transfer.expiresAt).getTime() <= Date.now(),
+      },
+    });
+  })
+);
+
 // Delete a file transfer and reclaim storage quota
 router.delete(
   '/:id',
